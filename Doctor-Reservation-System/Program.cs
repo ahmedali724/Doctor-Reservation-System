@@ -1,8 +1,12 @@
+using System.Text;
 using Doctor_Reservation_System.Data;
 using Doctor_Reservation_System.Data.Seeding;
 using Doctor_Reservation_System.Models;
+using Doctor_Reservation_System.Services;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 
 namespace Doctor_Reservation_System
 {
@@ -16,23 +20,45 @@ namespace Doctor_Reservation_System
             builder.Services.AddControllersWithViews();
 
 
-
+            builder.Services.AddScoped<EmailService>();
 
 
             builder.Services.AddDbContext<AppDbContext>(options =>
             options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
             builder.Services.AddIdentity<ApplicationUser, IdentityRole>()
-                .AddEntityFrameworkStores<AppDbContext>()
-                .AddDefaultTokenProviders();
+            .AddEntityFrameworkStores<AppDbContext>()
+            .AddDefaultTokenProviders();
 
+            // Identity
             builder.Services.ConfigureApplicationCookie(options =>
             {
                 options.LoginPath = "/Account/Login";
             });
 
 
+            // JWT
+            builder.Services.AddAuthentication(options =>
+            {
+                options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+                options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+            })
+            .AddJwtBearer(options =>
+            {
+                options.TokenValidationParameters = new TokenValidationParameters
+                {
+                    ValidateIssuer = true,
+                    ValidateAudience = true,
+                    ValidateLifetime = true,
+                    ValidateIssuerSigningKey = true,
 
+                    ValidIssuer = builder.Configuration["JWT:Issuer"],
+                    ValidAudience = builder.Configuration["JWT:Audience"],
+
+                    IssuerSigningKey = new SymmetricSecurityKey(
+                        Encoding.UTF8.GetBytes(builder.Configuration["JWT:SecretKey"]))
+                };
+            });
 
 
 
@@ -52,7 +78,7 @@ namespace Doctor_Reservation_System
             app.MapStaticAssets();
 
 
-
+            // Seed Roles
             Task.Run(async () =>
             {
                 using var scope = app.Services.CreateScope();
@@ -62,9 +88,8 @@ namespace Doctor_Reservation_System
 
 
             app.MapControllerRoute(
-                name: "default",
-                pattern: "{controller=Home}/{action=Index}/{id?}")
-                .WithStaticAssets();
+             name: "default",
+             pattern: "{controller=Account}/{action=Welcome}/{id?}");
 
             app.Run();
         }
