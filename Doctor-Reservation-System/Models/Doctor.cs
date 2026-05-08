@@ -8,7 +8,15 @@ namespace Doctor_Reservation_System.Models
         public int Id { get; set; }
 
         [Required(ErrorMessage = "Name is required")]
-        public string Name { get; set; }
+        public string? Name { get; set; }
+
+        [Required(ErrorMessage = "Gender is required")]
+        [EnumDataType(typeof(Gender))]
+        public Gender Gender { get; set; }
+
+        [Required(ErrorMessage = "Email is required")]
+        [EmailAddress(ErrorMessage = "Invalid email address")]
+        public string? Email { get; set; }
 
         [Required(ErrorMessage = "Specialization is required")]
         public int SpecializationId { get; set; }

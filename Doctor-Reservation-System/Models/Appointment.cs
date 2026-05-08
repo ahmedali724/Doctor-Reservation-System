@@ -39,13 +39,4 @@ namespace Doctor_Reservation_System.Models
 
         public virtual Payment? Payment { get; set; }
     }
-
-    public enum AppointmentStatus
-    {
-        Pending,
-        Confirmed,
-        Completed,
-        Cancelled,
-        Rejected
-    }
 }
