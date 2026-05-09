@@ -1,0 +1,46 @@
+@model Doctor_Reservation_System.Models.Specialization
+
+@{
+    ViewData["Title"] = "Edit Specialization";
+}
+
+<div class="container mt-4">
+    <h2>Edit Specialization</h2>
+    <hr />
+
+    @if (Model == null)
+    {
+        <div class="alert alert-danger">Specialization not found.</div>
+        <a asp-action="Specializations" class="btn btn-secondary">Back to List</a>
+    }
+    else
+    {
+        <div class="row">
+            <div class="col-md-6">
+                <form asp-action="EditSpecialization" method="post">
+                    <input type="hidden" asp-for="Id" />
+
+                    <div class="mb-3">
+                        <label asp-for="Name" class="form-label"></label>
+                        <input asp-for="Name" class="form-control" />
+                        <span asp-validation-for="Name" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Image" class="form-label"></label>
+                        <input asp-for="Image" class="form-control" />
+                        <span asp-validation-for="Image" class="text-danger"></span>
+                        <small class="form-text text-muted">Provide an image URL.</small>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                    <a asp-action="Specializations" class="btn btn-secondary">Cancel</a>
+                </form>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

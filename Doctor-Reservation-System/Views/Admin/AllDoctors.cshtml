@@ -1,0 +1,57 @@
+@model IEnumerable<Doctor_Reservation_System.Models.Doctor>
+
+@{
+    ViewData["Title"] = "All Doctors";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>All Doctors</h2>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">No doctors found.</div>
+    }
+    else
+    {
+        <div class="table-responsive shadow-sm rounded">
+            <table class="table table-hover table-striped mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Specialization</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var doctor in Model)
+                    {
+                        <tr>
+                            <td>@doctor.Id</td>
+                            <td>@(doctor.User?.FullName ?? "Unknown")</td>
+                            <td>@(doctor.Specialization?.Name ?? "Unknown")</td>
+                            <td>
+                                @if (doctor.IsApproved)
+                                {
+                                    <span class="badge bg-success">Approved</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-warning text-dark">Pending</span>
+                                }
+                            </td>
+                            <td>
+                                <a asp-action="DoctorDetails" asp-route-id="@doctor.Id" class="btn btn-sm btn-info">Details</a>
+                                <a asp-action="EditDoctor" asp-route-id="@doctor.Id" class="btn btn-sm btn-primary">Edit</a>
+                                <a asp-action="DeleteUser" asp-route-id="@doctor.UserId" class="btn btn-sm btn-danger">Delete User</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
