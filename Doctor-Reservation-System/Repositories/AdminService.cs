@@ -1,0 +1,172 @@
+﻿using Doctor_Reservation_System.Models;
+using Doctor_Reservation_System.ViewModels.Admin;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+
+namespace Doctor_Reservation_System.Repositories
+{
+    public class AdminService : IAdminService
+    {
+        private readonly IDoctorRepository _doctorRepo;
+        private readonly IGenericRepository<ApplicationUser> _userRepo;
+        private readonly IGenericRepository<Specialization> _specRepo;
+        private readonly IGenericRepository<Review> _reviewRepo;
+        private readonly UserManager<ApplicationUser> _userManager;
+
+        public AdminService(
+            IDoctorRepository doctorRepo,
+            IGenericRepository<ApplicationUser> userRepo,
+            IGenericRepository<Specialization> specRepo,
+            IGenericRepository<Review> reviewRepo,
+            UserManager<ApplicationUser> userManager)
+        {
+            _doctorRepo = doctorRepo;
+            _userRepo = userRepo;
+            _specRepo = specRepo;
+            _reviewRepo = reviewRepo;
+            _userManager = userManager;
+        }
+
+        public async Task<AdminDashboardVM> GetDashboardData()
+        {
+            var doctors = await _doctorRepo.GetAllAsync();
+            var users = await _userRepo.GetAllAsync();
+            var reviews = await _reviewRepo.GetAllAsync();
+
+            var model = new AdminDashboardVM
+            {
+                TotalDoctors = doctors.Count,
+                PendingDoctors = doctors.Count(d => !d.IsApproved),
+                TotalUsers = users.Count,
+                TotalReviews = reviews.Count
+            };
+
+            return model;
+        }
+
+
+        // ===== Doctors =====
+
+        public async Task<List<Doctor>> GetPendingDoctors()
+            => await _doctorRepo.GetPendingDoctorsAsync();
+
+        public async Task ApproveDoctor(int doctorId)
+        {
+            var doctor = await _doctorRepo.GetByIdAsync(doctorId);
+            doctor.IsApproved = true;
+
+            _doctorRepo.Update(doctor);
+            await _doctorRepo.SaveAsync();
+        }
+
+        public async Task RejectDoctor(int doctorId)
+        {
+            var doctor = await _doctorRepo.GetByIdAsync(doctorId);
+            _doctorRepo.Delete(doctor);
+            await _doctorRepo.SaveAsync();
+        }
+
+        public async Task DeleteDoctor(int doctorId)
+        {
+            var doctor = await _doctorRepo.GetByIdAsync(doctorId);
+            _doctorRepo.Delete(doctor);
+            await _doctorRepo.SaveAsync();
+        }
+
+        public async Task<List<Doctor>> GetAllDoctors()
+    => await _doctorRepo.GetAllAsync();
+
+        public async Task<Doctor> GetDoctorById(int id)
+            => await _doctorRepo.GetByIdAsync(id);
+
+        public async Task UpdateDoctor(Doctor doctor)
+        {
+            _doctorRepo.Update(doctor);
+            await _doctorRepo.SaveAsync();
+        }
+
+        public async Task BlockDoctor(int doctorId)
+        {
+            var doctor = await _doctorRepo.GetByIdAsync(doctorId);
+            doctor.IsApproved = false; // أو IsBlocked لو عندك
+            _doctorRepo.Update(doctor);
+            await _doctorRepo.SaveAsync();
+        }
+        // ===== Users =====
+
+        public async Task<List<ApplicationUser>> GetUsers()
+            => await _userRepo.GetAllAsync();
+
+        public async Task ToggleUserStatus(string userId)
+        {
+            var user = await _userManager.FindByIdAsync(userId);
+            user.LockoutEnabled = !user.LockoutEnabled;
+            await _userManager.UpdateAsync(user);
+        }
+
+        public async Task<ApplicationUser> GetUserById(string id)
+        {
+            return await _userManager.FindByIdAsync(id);
+        }
+
+        public async Task AssignRole(string userId, string role)
+        {
+            var user = await _userManager.FindByIdAsync(userId);
+
+            var roles = await _userManager.GetRolesAsync(user);
+            await _userManager.RemoveFromRolesAsync(user, roles);
+
+            await _userManager.AddToRoleAsync(user, role);
+        }
+
+        // ===== Specializations =====
+
+        public async Task<List<Specialization>> GetSpecializations()
+            => await _specRepo.GetAllAsync();
+
+        public async Task AddSpecialization(Specialization spec)
+        {
+            await _specRepo.AddAsync(spec);
+            await _specRepo.SaveAsync();
+        }
+
+        public async Task DeleteSpecialization(int id)
+        {
+            var spec = await _specRepo.GetByIdAsync(id);
+            _specRepo.Delete(spec);
+            await _specRepo.SaveAsync();
+        }
+
+        public async Task<Specialization> GetSpecializationById(int id)
+    => await _specRepo.GetByIdAsync(id);
+
+        public async Task UpdateSpecialization(Specialization spec)
+        {
+            _specRepo.Update(spec);
+            await _specRepo.SaveAsync();
+        }
+
+        // ===== Reviews =====
+
+        public async Task<List<Review>> GetReviews()
+            => await _reviewRepo.GetAllAsync();
+
+        public async Task DeleteReview(int id)
+        {
+            var review = await _reviewRepo.GetByIdAsync(id);
+            _reviewRepo.Delete(review);
+            await _reviewRepo.SaveAsync();
+        }
+
+        public async Task HideReview(int reviewId)
+        {
+            var review = await _reviewRepo.GetByIdAsync(reviewId);
+
+            // بدل delete نخليها hidden (لو عندك property)
+            review.Comment = "[Hidden by Admin]";
+
+            _reviewRepo.Update(review);
+            await _reviewRepo.SaveAsync();
+        }
+    }
+}
