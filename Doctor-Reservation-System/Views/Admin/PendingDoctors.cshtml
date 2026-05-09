@@ -1,0 +1,48 @@
+﻿@model List<Doctor>
+
+@{
+    ViewData["Title"] = "Pending Doctors";
+}
+
+<h2>Pending Doctors</h2>
+
+<table class="table table-bordered">
+
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Specialization</th>
+            <th>Fees</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @foreach (var doc in Model)
+        {
+            <tr>
+                <td>@doc.Name</td>
+                <td>@doc.Email</td>
+                <td>@doc.Specialization?.Name</td>
+                <td>@doc.Fees</td>
+                <td>
+
+                    <a class="btn btn-success btn-sm"
+                           asp-action="ApproveDoctor"
+                           asp-route-id="@doc.Id">
+                        Approve
+                    </a>
+
+                    <a class="btn btn-danger btn-sm"
+                           asp-action="RejectDoctor"
+                           asp-route-id="@doc.Id">
+                        Reject
+                    </a>
+
+                </td>
+            </tr>
+        }
+    </tbody>
+
+</table>

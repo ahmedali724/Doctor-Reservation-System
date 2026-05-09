@@ -2,6 +2,7 @@ using System.Text;
 using Doctor_Reservation_System.Data;
 using Doctor_Reservation_System.Data.Seeding;
 using Doctor_Reservation_System.Models;
+using Doctor_Reservation_System.Repositories;
 using Doctor_Reservation_System.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
@@ -61,6 +62,10 @@ namespace Doctor_Reservation_System
             });
 
 
+            builder.Services.AddScoped<IDoctorRepository, DoctorRepository>();
+            builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
+
+            builder.Services.AddScoped<IAdminService, AdminService>();
 
 
             var app = builder.Build();

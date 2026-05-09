@@ -1,0 +1,39 @@
+﻿@model Doctor_Reservation_System.ViewModels.Admin.AdminDashboardVM
+
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<h2>Admin Dashboard</h2>
+
+<div class="row">
+
+    <div class="col-md-3">
+        <div class="card p-3">
+            <h5>Total Doctors</h5>
+            <h3>@Model.TotalDoctors</h3>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card p-3">
+            <h5>Pending Doctors</h5>
+            <h3>@Model.PendingDoctors</h3>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card p-3">
+            <h5>Total Users</h5>
+            <h3>@Model.TotalUsers</h3>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card p-3">
+            <h5>Total Reviews</h5>
+            <h3>@Model.TotalReviews</h3>
+        </div>
+    </div>
+
+</div>
