@@ -7,24 +7,14 @@ namespace Doctor_Reservation_System.Models
     {
         public int Id { get; set; }
 
-        [Required(ErrorMessage = "Name is required")]
-        [MaxLength(50, ErrorMessage = "Name cannot exceed 50 characters.")]
-        public string? Name { get; set; }
-
-        [Required(ErrorMessage = "Gender is required")]
-        [EnumDataType(typeof(Gender))]
-        public Gender Gender { get; set; }
+        public string UserId { get; set; }
 
         [Required(ErrorMessage = "Blood type is required")]
         [EnumDataType(typeof(BloodType))]
         public BloodType BloodType { get; set; }
 
-        [MaxLength(100, ErrorMessage = "Address cannot exceed 100 characters.")]
-        public string? Address { get; set; }
-
-        [Required(ErrorMessage = "Email is required")]
-        [EmailAddress(ErrorMessage = "Invalid email address")]
-        public string? Email { get; set; }
+        [ForeignKey("UserId")]
+        public virtual ApplicationUser User { get; set; }
 
         public virtual ICollection<Appointment> Appointments { get; set; }
             = new HashSet<Appointment>();

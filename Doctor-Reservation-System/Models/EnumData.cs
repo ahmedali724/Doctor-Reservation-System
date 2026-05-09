@@ -1,9 +1,5 @@
 ﻿namespace Doctor_Reservation_System.Models
 {
-    public class EnumData
-    {
-    }
-
     public enum BloodType
     {
         A_Positive,

@@ -1,8 +1,10 @@
-﻿using Doctor_Reservation_System.Models;
+﻿using Doctor_Reservation_System.Data;
+using Doctor_Reservation_System.Models;
 using Doctor_Reservation_System.Services;
 using Doctor_Reservation_System.ViewModels.Account;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace Doctor_Reservation_System.Controllers
 {
@@ -11,15 +13,18 @@ namespace Doctor_Reservation_System.Controllers
         private readonly UserManager<ApplicationUser> userManager;
         private readonly SignInManager<ApplicationUser> signInManager;
         private readonly EmailService emailService;
+        private readonly AppDbContext context;
 
         public AccountController(
             UserManager<ApplicationUser> userManager,
             SignInManager<ApplicationUser> signInManager,
-            EmailService emailService)
+            EmailService emailService,
+            AppDbContext context)
         {
             this.userManager = userManager;
             this.signInManager = signInManager;
             this.emailService = emailService;
+            this.context = context;
         }
 
         public IActionResult Welcome()
@@ -40,6 +45,12 @@ namespace Doctor_Reservation_System.Controllers
         {
             if (ModelState.IsValid)
             {
+                if (string.IsNullOrWhiteSpace(model.Role))
+                {
+                    ModelState.AddModelError("Role", "Role is required");
+                    return View(model);
+                }
+
                 ApplicationUser user = new ApplicationUser()
                 {
                     FullName = model.FullName,
@@ -54,7 +65,53 @@ namespace Doctor_Reservation_System.Controllers
 
                 if (result.Succeeded)
                 {
-                    await userManager.AddToRoleAsync(user, model.Role);
+                    var roleResult = await userManager.AddToRoleAsync(user, model.Role);
+
+                    if (!roleResult.Succeeded)
+                    {
+                        foreach (var item in roleResult.Errors)
+                        {
+                            ModelState.AddModelError("", item.Description);
+                        }
+
+                        return View(model);
+                    }
+
+                    if (model.Role == "Patient")
+                    {
+                        var patient = new Patient
+                        {
+                            UserId = user.Id,
+                            BloodType = BloodType.O_Positive
+                        };
+
+                        context.Patients.Add(patient);
+                        await context.SaveChangesAsync();
+                    }
+                    else if (model.Role == "Doctor")
+                    {
+                        var specializationId = await context.Specializations.Select(s => s.Id).FirstOrDefaultAsync();
+                        var clinicId = await context.Clinics.Select(c => c.Id).FirstOrDefaultAsync();
+
+                        if (specializationId > 0 && clinicId > 0)
+                        {
+                            var doctor = new Doctor
+                            {
+                                UserId = user.Id,
+                                SpecializationId = specializationId,
+                                ClinicId = clinicId,
+                                ExperienceYears = 0,
+                                Fees = 0,
+                                About = string.Empty,
+                                Rating = 0,
+                                IsApproved = false,
+                                CreatedAt = DateTime.Now
+                            };
+
+                            context.Doctors.Add(doctor);
+                            await context.SaveChangesAsync();
+                        }
+                    }
 
                     await signInManager.SignInAsync(user, false);
 

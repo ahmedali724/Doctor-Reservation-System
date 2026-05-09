@@ -12,7 +12,7 @@ namespace Doctor_Reservation_System
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
 
@@ -40,8 +40,8 @@ namespace Doctor_Reservation_System
             // JWT
             builder.Services.AddAuthentication(options =>
             {
-                options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
-                options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+                options.DefaultAuthenticateScheme = IdentityConstants.ApplicationScheme;
+                options.DefaultChallengeScheme = IdentityConstants.ApplicationScheme;
             })
             .AddJwtBearer(options =>
             {
@@ -77,7 +77,6 @@ namespace Doctor_Reservation_System
 
             app.MapStaticAssets();
 
-
             // Seed Roles
             Task.Run(async () =>
             {
@@ -86,6 +85,17 @@ namespace Doctor_Reservation_System
                 await RoleSeeder.SeedRolesAsync(roleManager);
             }).Wait();
 
+            // Seed Db
+            using (var scope = app.Services.CreateScope())
+            {
+                var services = scope.ServiceProvider;
+
+                var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
+                var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
+                var context = services.GetRequiredService<AppDbContext>();
+
+                await DbSeeder.SeedAsync(userManager, roleManager, context);
+            }
 
             app.MapControllerRoute(
              name: "default",

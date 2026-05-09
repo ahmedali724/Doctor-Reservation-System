@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using Doctor_Reservation_System.Models;
+using System.ComponentModel.DataAnnotations;
 
 namespace Doctor_Reservation_System.ViewModels.Account
 {
@@ -17,12 +18,13 @@ namespace Doctor_Reservation_System.ViewModels.Account
         [Compare("Password")]
         public string ConfirmPassword { get; set; }
 
-        public string Gender { get; set; }
+        public Gender Gender { get; set; }
 
         public DateTime BirthDate { get; set; }
 
         public string Address { get; set; }
 
+        [Required(ErrorMessage = "Role is required")]
         public string Role { get; set; }
     }
 }

@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Doctor_Reservation_System.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20260508165820_initDbSchema")]
-    partial class initDbSchema
+    [Migration("20260509150418_final")]
+    partial class final
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -55,9 +55,8 @@ namespace Doctor_Reservation_System.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("Gender")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<int>("Gender")
+                        .HasColumnType("int");
 
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("bit");
@@ -295,21 +294,24 @@ namespace Doctor_Reservation_System.Migrations
                     b.Property<string>("LicenseFile")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<decimal>("Rating")
                         .HasColumnType("decimal(2,1)");
 
                     b.Property<int>("SpecializationId")
                         .HasColumnType("int");
 
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
                     b.HasKey("Id");
 
                     b.HasIndex("ClinicId");
 
                     b.HasIndex("SpecializationId");
+
+                    b.HasIndex("UserId")
+                        .IsUnique();
 
                     b.ToTable("Doctors");
                 });
@@ -434,15 +436,17 @@ namespace Doctor_Reservation_System.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("Address")
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
+                    b.Property<int>("BloodType")
+                        .HasColumnType("int");
 
-                    b.Property<string>("BloodType")
-                        .HasMaxLength(5)
-                        .HasColumnType("nvarchar(5)");
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("UserId")
+                        .IsUnique();
 
                     b.ToTable("Patients");
                 });
@@ -736,9 +740,17 @@ namespace Doctor_Reservation_System.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("Doctor_Reservation_System.Models.ApplicationUser", "User")
+                        .WithOne("Doctor")
+                        .HasForeignKey("Doctor_Reservation_System.Models.Doctor", "UserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
                     b.Navigation("Clinic");
 
                     b.Navigation("Specialization");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("Doctor_Reservation_System.Models.DoctorSchedule", b =>
@@ -780,6 +792,17 @@ namespace Doctor_Reservation_System.Migrations
                     b.Navigation("Doctor");
 
                     b.Navigation("Patient");
+                });
+
+            modelBuilder.Entity("Doctor_Reservation_System.Models.Patient", b =>
+                {
+                    b.HasOne("Doctor_Reservation_System.Models.ApplicationUser", "User")
+                        .WithOne("Patient")
+                        .HasForeignKey("Doctor_Reservation_System.Models.Patient", "UserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("Doctor_Reservation_System.Models.Payment", b =>
@@ -861,6 +884,13 @@ namespace Doctor_Reservation_System.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Doctor_Reservation_System.Models.ApplicationUser", b =>
+                {
+                    b.Navigation("Doctor");
+
+                    b.Navigation("Patient");
                 });
 
             modelBuilder.Entity("Doctor_Reservation_System.Models.Appointment", b =>
