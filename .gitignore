@@ -2,13 +2,33 @@
 .vs/
 *.user
 *.suo
+*.userosscache
+*.sln.docstates
 
 # Build
 bin/
 obj/
 
-# EF Core
+# EF Core / Databases
 *.db
+*.sqlite
+*.sqlite3
 
 # Logs
 *.log
+Logs/
+
+# ASP.NET / Configuration secrets
+appsettings.Development.json
+secrets.json
+
+# Publish output
+publish/
+wwwroot/lib/
+
+# Rider / JetBrains (لو حد فتح المشروع بيها)
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
