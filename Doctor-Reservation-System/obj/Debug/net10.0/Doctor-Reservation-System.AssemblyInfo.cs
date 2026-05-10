@@ -11,10 +11,11 @@
 using System;
 using System.Reflection;
 
+[assembly: Microsoft.AspNetCore.Identity.UI.UIFrameworkAttribute("Bootstrap5")]
 [assembly: System.Reflection.AssemblyCompanyAttribute("Doctor-Reservation-System")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+c458cb83037fc275368988773f0eb23e96dc88a5")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+e971da6980c2bcf65ead95a0d1be9e9090eac332")]
 [assembly: System.Reflection.AssemblyProductAttribute("Doctor-Reservation-System")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Doctor-Reservation-System")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
