@@ -1,4 +1,4 @@
-﻿using Doctor_Reservation_System.Models;
+using Doctor_Reservation_System.Models;
 using Doctor_Reservation_System.ViewModels.Admin;
 
 namespace Doctor_Reservation_System.Repositories
@@ -22,6 +22,7 @@ namespace Doctor_Reservation_System.Repositories
         Task DeleteReview(int id);
 
         Task<AdminDashboardVM> GetDashboardData();
+        Task<ReportsVM> GetReportsData();
         Task<List<Doctor>> GetAllDoctors();
         Task<Doctor> GetDoctorById(int id);
         Task UpdateDoctor(Doctor doctor);

@@ -10,10 +10,12 @@ namespace Doctor_Reservation_System.Controllers
     public class AdminController : Controller
     {
         private readonly IAdminService _adminService;
+        private readonly IUserDeletionService _userDeletionService;
 
-        public AdminController(IAdminService adminService)
+        public AdminController(IAdminService adminService, IUserDeletionService userDeletionService)
         {
             _adminService = adminService;
+            _userDeletionService = userDeletionService;
         }
 
         // ================= DASHBOARD =================
@@ -21,6 +23,13 @@ namespace Doctor_Reservation_System.Controllers
         {
             var model = await _adminService.GetDashboardData();
             return View(model);
+        }
+
+        // ================= REPORTS =================
+        public async Task<IActionResult> Reports()
+        {
+            var data = await _adminService.GetReportsData();
+            return View(data);
         }
 
         // ================= DOCTORS =================
@@ -84,13 +93,22 @@ namespace Doctor_Reservation_System.Controllers
         {
             try
             {
-                await _adminService.DeleteUser(id);
-                return RedirectToAction("Users");
+                var success = await _userDeletionService.DeleteUserAsync(id);
+                if (success)
+                {
+                    return RedirectToAction("Users");
+                }
+                else
+                {
+                    var user = await _adminService.GetUserById(id);
+                    ModelState.AddModelError(string.Empty, "Failed to delete the user. The user might not exist or an error occurred during deletion.");
+                    return View(user);
+                }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
                 var user = await _adminService.GetUserById(id);
-                ModelState.AddModelError(string.Empty, "Cannot delete this user because they have associated records (e.g. Doctor profile, Patient profile, or Appointments). Consider using 'Toggle Status' or manually remove their records first.");
+                ModelState.AddModelError(string.Empty, $"Cannot delete this user because an unexpected error occurred: {ex.Message}");
                 return View(user);
             }
         }

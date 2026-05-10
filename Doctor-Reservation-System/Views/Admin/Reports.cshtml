@@ -1,0 +1,87 @@
+@model Doctor_Reservation_System.ViewModels.Admin.ReportsVM
+
+@{
+    ViewData["Title"] = "Reports & Analytics";
+}
+
+<div class="container-fluid mt-4">
+    <h2 class="mb-4">Reports & Analytics</h2>
+
+    <div class="row mb-4">
+        <!-- Total Appointments Card -->
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0 bg-primary text-white mb-3">
+                <div class="card-body d-flex align-items-center">
+                    <div class="me-3">
+                        <i class="fa fa-calendar-check fa-3x"></i>
+                    </div>
+                    <div>
+                        <h5 class="card-title mb-1 text-uppercase fw-bold text-white-50">Total Appointments</h5>
+                        <h2 class="card-text mb-0">@Model.TotalAppointments</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Total Revenue Card -->
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0 bg-success text-white mb-3">
+                <div class="card-body d-flex align-items-center">
+                    <div class="me-3">
+                        <i class="fa fa-dollar-sign fa-3x"></i>
+                    </div>
+                    <div>
+                        <h5 class="card-title mb-1 text-uppercase fw-bold text-white-50">Total Revenue</h5>
+                        <h2 class="card-text mb-0">@Model.TotalRevenue.ToString("C")</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Most Booked Doctors Table -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-dark text-white py-3">
+            <h4 class="mb-0"><i class="fa fa-user-md me-2"></i>Most Booked Doctors (Top 5)</h4>
+        </div>
+        <div class="card-body p-0">
+            @if (Model.MostBookedDoctors != null && Model.MostBookedDoctors.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover table-striped mb-0 align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="px-4 py-3">Doctor Name</th>
+                                <th class="px-4 py-3">Specialization</th>
+                                <th class="px-4 py-3 text-center">Appointments Count</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var doctor in Model.MostBookedDoctors)
+                            {
+                                <tr>
+                                    <td class="px-4 py-3 fw-bold">Dr. @doctor.DoctorName</td>
+                                    <td class="px-4 py-3">
+                                        <span class="badge bg-secondary">@doctor.Specialization</span>
+                                    </td>
+                                    <td class="px-4 py-3 text-center">
+                                        <span class="badge rounded-pill bg-info text-dark fs-6">
+                                            @doctor.AppointmentCount
+                                        </span>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="p-5 text-center">
+                    <i class="fa fa-folder-open fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">No appointments found to determine the most booked doctors.</h5>
+                </div>
+            }
+        </div>
+    </div>
+</div>

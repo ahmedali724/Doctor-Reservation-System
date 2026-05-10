@@ -13,6 +13,7 @@ namespace Doctor_Reservation_System.Repositories
         private readonly IGenericRepository<Specialization> _specRepo;
         private readonly IGenericRepository<Review> _reviewRepo;
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly Doctor_Reservation_System.Data.AppDbContext _context;
 
         public AdminService(
             IDoctorRepository doctorRepo,
@@ -20,7 +21,8 @@ namespace Doctor_Reservation_System.Repositories
             IGenericRepository<Specialization> specRepo,
             IGenericRepository<Review> reviewRepo,
             IPatientRepository patientRepo,
-            UserManager<ApplicationUser> userManager)
+            UserManager<ApplicationUser> userManager,
+            Doctor_Reservation_System.Data.AppDbContext context)
         {
             _doctorRepo = doctorRepo;
             _patientRepo = patientRepo;
@@ -28,6 +30,7 @@ namespace Doctor_Reservation_System.Repositories
             _specRepo = specRepo;
             _reviewRepo = reviewRepo;
             _userManager = userManager;
+            _context = context;
         }
 
         public async Task<AdminDashboardVM> GetDashboardData()
@@ -47,6 +50,40 @@ namespace Doctor_Reservation_System.Repositories
             return model;
         }
 
+        public async Task<ReportsVM> GetReportsData()
+        {
+            var totalAppointments = await _context.Appointments.CountAsync();
+            var totalRevenue = await _context.Payments
+                .Where(p => p.PaymentStatus == "Completed" || p.PaymentStatus == "Paid")
+                .SumAsync(p => p.Amount);
+
+            var mostBookedDoctors = await _context.Appointments
+                .GroupBy(a => a.DoctorId)
+                .Select(g => new
+                {
+                    DoctorId = g.Key,
+                    Count = g.Count()
+                })
+                .OrderByDescending(x => x.Count)
+                .Take(5)
+                .Join(_context.Doctors.Include(d => d.User).Include(d => d.Specialization),
+                      a => a.DoctorId,
+                      d => d.Id,
+                      (a, d) => new TopDoctorVM
+                      {
+                          DoctorName = d.User.FullName,
+                          Specialization = d.Specialization.Name,
+                          AppointmentCount = a.Count
+                      })
+                .ToListAsync();
+
+            return new ReportsVM
+            {
+                TotalAppointments = totalAppointments,
+                TotalRevenue = totalRevenue,
+                MostBookedDoctors = mostBookedDoctors
+            };
+        }
 
         // ===== Doctors =====
 

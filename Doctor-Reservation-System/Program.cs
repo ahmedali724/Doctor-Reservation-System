@@ -30,6 +30,7 @@ namespace Doctor_Reservation_System
             builder.Services.AddScoped<IPatientRepository, PatientRepository>();
             builder.Services.AddScoped<IDoctorRepository, DoctorRepository>();
             builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
+            builder.Services.AddScoped<IUserDeletionService, UserDeletionService>();
 
             builder.Services.AddScoped<IAdminService, AdminService>();
 
