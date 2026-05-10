@@ -1,0 +1,99 @@
+@model Doctor_Reservation_System.ViewModels.DoctorProfileViewModel
+@{
+    ViewData["Title"] = "Doctor Profile";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">Doctor Profile</h4>
+                    <a asp-action="EditProfile" class="btn btn-light btn-sm">Edit Profile</a>
+                </div>
+                <div class="card-body">
+                    @if (ViewBag.SuccessMessage != null)
+                    {
+                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            @ViewBag.SuccessMessage
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    }
+
+                    @if (ViewBag.ErrorMessage != null)
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            @ViewBag.ErrorMessage
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    }
+
+                    <div class="row mb-3">
+                        <div class="col-sm-4 fw-bold">Name:</div>
+                        <div class="col-sm-8">@Model.FullName</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-sm-4 fw-bold">Email:</div>
+                        <div class="col-sm-8">@Model.Email</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-sm-4 fw-bold">Phone:</div>
+                        <div class="col-sm-8">@(Model.Phone ?? "N/A")</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-sm-4 fw-bold">Specialization:</div>
+                        <div class="col-sm-8">@(Model.SpecializationName ?? "N/A")</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-sm-4 fw-bold">Clinic:</div>
+                        <div class="col-sm-8">
+                            @(Model.ClinicName ?? "N/A") 
+                            @if(!string.IsNullOrEmpty(Model.ClinicAddress)){
+                                <br/><small class="text-muted">@Model.ClinicAddress</small>
+                            }
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-sm-4 fw-bold">Experience:</div>
+                        <div class="col-sm-8">@Model.ExperienceYears Years</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-sm-4 fw-bold">Consultation Fees:</div>
+                        <div class="col-sm-8">@Model.Fees.ToString("C")</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-sm-4 fw-bold">Rating:</div>
+                        <div class="col-sm-8">@Model.Rating.ToString("0.0") / 5.0</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-sm-4 fw-bold">Account Status:</div>
+                        <div class="col-sm-8">
+                            @if (Model.IsApproved)
+                            {
+                                <span class="badge bg-success">Approved</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-warning text-dark">Pending Approval</span>
+                            }
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-sm-4 fw-bold">About:</div>
+                        <div class="col-sm-8">@(string.IsNullOrEmpty(Model.About) ? "N/A" : Model.About)</div>
+                    </div>
+                    
+                    @if (!string.IsNullOrEmpty(Model.LicenseFile))
+                    {
+                        <div class="row mb-3">
+                            <div class="col-sm-4 fw-bold">License Document:</div>
+                            <div class="col-sm-8">
+                                <a href="@Model.LicenseFile" target="_blank" class="btn btn-outline-info btn-sm">View License</a>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

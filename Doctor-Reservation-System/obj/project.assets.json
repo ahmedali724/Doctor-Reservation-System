@@ -3350,23 +3350,23 @@
     ]
   },
   "packageFolders": {
-    "C:\\Users\\ahmed\\.nuget\\packages\\": {},
+    "C:\\Users\\Youssef Som3a\\.nuget\\packages\\": {},
     "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "D:\\Study\\ITI\\Projects\\Doctor-Reservation-System\\Doctor-Reservation-System\\Doctor-Reservation-System.csproj",
+      "projectUniqueName": "C:\\Users\\Youssef Som3a\\Desktop\\MVCFinal\\Doctor-Reservation-System\\Doctor-Reservation-System\\Doctor-Reservation-System.csproj",
       "projectName": "Doctor-Reservation-System",
-      "projectPath": "D:\\Study\\ITI\\Projects\\Doctor-Reservation-System\\Doctor-Reservation-System\\Doctor-Reservation-System.csproj",
-      "packagesPath": "C:\\Users\\ahmed\\.nuget\\packages\\",
-      "outputPath": "D:\\Study\\ITI\\Projects\\Doctor-Reservation-System\\Doctor-Reservation-System\\obj\\",
+      "projectPath": "C:\\Users\\Youssef Som3a\\Desktop\\MVCFinal\\Doctor-Reservation-System\\Doctor-Reservation-System\\Doctor-Reservation-System.csproj",
+      "packagesPath": "C:\\Users\\Youssef Som3a\\.nuget\\packages\\",
+      "outputPath": "C:\\Users\\Youssef Som3a\\Desktop\\MVCFinal\\Doctor-Reservation-System\\Doctor-Reservation-System\\obj\\",
       "projectStyle": "PackageReference",
       "fallbackFolders": [
         "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
       ],
       "configFilePaths": [
-        "C:\\Users\\ahmed\\AppData\\Roaming\\NuGet\\NuGet.Config",
+        "C:\\Users\\Youssef Som3a\\AppData\\Roaming\\NuGet\\NuGet.Config",
         "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
         "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
       ],
