@@ -2,13 +2,6 @@
 
 namespace Doctor_Reservation_System.Repositories
 {
-    public interface IPatientRepository: IGenericRepository<Patient>
-    {
-using Doctor_Reservation_System.Models;
-using Microsoft.EntityFrameworkCore;
-
-namespace Doctor_Reservation_System.Repositories
-{
     public interface IPatientRepository : IGenericRepository<Patient>
     {
         Task<List<Review>> GetPatientReviewsAsync(int patientId);

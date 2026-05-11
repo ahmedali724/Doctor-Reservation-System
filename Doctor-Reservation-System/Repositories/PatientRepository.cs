@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Doctor_Reservation_System.Models;
 using Doctor_Reservation_System.Repositories;
 using Microsoft.EntityFrameworkCore;
+using Doctor_Reservation_System.Data;
 
 public class PatientRepository : GenericRepository<Patient>, IPatientRepository
 {
@@ -47,13 +48,14 @@ public class PatientRepository : GenericRepository<Patient>, IPatientRepository
             .OrderByDescending(r => r.CreatedAt)
             .ToListAsync();
 
-    public async Task<List<Review>> GetPatientReviewsWithDoctorAsync(int patientId)
-        => await _context.Reviews
-            .Where(r => r.PatientId == patientId)
-            .Include(r => r.Doctor)
+    public async Task<List<Favorite>> GetPatientFavoritesWithDoctorAsync(int patientId)
+        => await _context.Favorites
+            .Where(f => f.PatientId == patientId)
+            .Include(f => f.Doctor)
                 .ThenInclude(d => d.User)
-            .Include(r => r.Doctor)
+            .Include(f => f.Doctor)
                 .ThenInclude(d => d.Specialization)
-            .OrderByDescending(r => r.CreatedAt)
+            .Include(f => f.Doctor)
+                .ThenInclude(d => d.Clinic)
             .ToListAsync();
 }
