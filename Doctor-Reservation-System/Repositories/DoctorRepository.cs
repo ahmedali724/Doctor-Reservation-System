@@ -76,5 +76,10 @@ namespace Doctor_Reservation_System.Repositories
         {
             return await _context.Doctors.FirstOrDefaultAsync(d => d.UserId == userId);
         }
+
+        public async Task<Doctor?> GetDoctorByIdAsync(int id)
+        => await _context.Doctors
+            .Include(d => d.User)
+            .FirstOrDefaultAsync(d => d.Id == id);
     }
 }
