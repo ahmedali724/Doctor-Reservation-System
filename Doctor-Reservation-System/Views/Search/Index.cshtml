@@ -1,0 +1,180 @@
+@model Doctor_Reservation_System.ViewModels.DoctorSearch.DoctorSearchViewModel
+
+@{
+    ViewData["Title"] = "Search Doctors";
+}
+
+<div class="container mt-5">
+
+    <h2 class="text-center mb-4">Find a Doctor</h2>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+
+            <form asp-action="Index" method="get">
+
+                <div class="row g-3">
+
+                    <!-- Search By Name -->
+                    <div class="col-md-3">
+                        <label asp-for="SearchTerm" class="form-label">
+                            Doctor / Clinic
+                        </label>
+
+                        <input asp-for="SearchTerm"
+                               class="form-control"
+                               placeholder="Doctor or clinic name" />
+                    </div>
+
+                    <!-- Specialization -->
+                    <div class="col-md-2">
+                        <label asp-for="SpecializationId" class="form-label">
+                            Specialization
+                        </label>
+
+                        <select asp-for="SpecializationId"
+                                asp-items="Model.Specializations"
+                                class="form-select">
+
+                            <option value="">All</option>
+                        </select>
+                    </div>
+
+                    <!-- City -->
+                    <div class="col-md-2">
+                        <label asp-for="CityId" class="form-label">
+                            City
+                        </label>
+
+                        <select asp-for="CityId"
+                                asp-items="Model.Cities"
+                                class="form-select">
+
+                            <option value="">All Cities</option>
+                        </select>
+                    </div>
+
+                    <!-- Area -->
+                    <div class="col-md-2">
+                        <label asp-for="AreaId" class="form-label">
+                            Area
+                        </label>
+
+                        <select asp-for="AreaId"
+                                asp-items="Model.Areas"
+                                class="form-select">
+
+                            <option value="">All Areas</option>
+                        </select>
+                    </div>
+
+                    <!-- Max Price -->
+                    <div class="col-md-2">
+                        <label asp-for="MaxPrice" class="form-label">
+                            Max Fees
+                        </label>
+
+                        <input asp-for="MaxPrice"
+                               type="number"
+                               step="0.01"
+                               class="form-control"
+                               placeholder="500" />
+                    </div>
+
+                    <!-- Button -->
+                    <div class="col-md-1 d-flex align-items-end">
+                        <button type="submit"
+                                class="btn btn-primary w-100">
+
+                            Search
+                        </button>
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+    <!-- Doctors -->
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+
+        @if (Model.Doctors != null && Model.Doctors.Any())
+        {
+            foreach (var doctor in Model.Doctors)
+            {
+                <div class="col">
+
+                    <div class="card h-100 shadow-sm">
+
+                        <div class="card-body text-center">
+
+                            <img src="https://via.placeholder.com/100"
+                                 class="rounded-circle mb-3"
+                                 alt="Doctor Image" />
+
+                            <h5 class="card-title">
+                                Dr. @(doctor.User?.FullName ?? "Unknown")
+                            </h5>
+
+                            <h6 class="card-subtitle mb-2 text-muted">
+                                @doctor.Specialization?.Name
+                            </h6>
+
+                            <ul class="list-unstyled mt-3 mb-4 text-start">
+
+                                <li>
+                                    <strong>Clinic:</strong>
+                                    @doctor.Clinic?.Name
+                                </li>
+
+                                <li>
+                                    <strong>City:</strong>
+                                    @doctor.Clinic?.City?.Name
+                                </li>
+
+                                <li>
+                                    <strong>Area:</strong>
+                                    @doctor.Clinic?.Area?.Name
+                                </li>
+
+                                <li>
+                                    <strong>Fees:</strong>
+                                    $@doctor.Fees
+                                </li>
+
+                                <li>
+                                    <strong>Rating:</strong>
+                                    @doctor.Rating / 5.0
+                                </li>
+
+                            </ul>
+
+                            <a href="#"
+                                   class="btn btn-outline-primary w-100">
+
+                                Book Appointment
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </div>
+            }
+        }
+        else
+        {
+            <div class="col-12 text-center">
+
+                <p class="text-muted">
+                    No doctors found matching your criteria.
+                </p>
+
+            </div>
+        }
+
+    </div>
+
+</div>

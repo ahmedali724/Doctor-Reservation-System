@@ -1,0 +1,82 @@
+@model Doctor_Reservation_System.ViewModels.DoctorEditProfileViewModel
+@{
+    ViewData["Title"] = "Edit Profile";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">Edit Profile</h4>
+                </div>
+                <div class="card-body">
+                    <form asp-action="EditProfile" method="post" enctype="multipart/form-data">
+                        <input type="hidden" asp-for="Id" />
+                        <input type="hidden" asp-for="ExistingLicenseFile" />
+
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label asp-for="SpecializationId" class="form-label fw-bold"></label>
+                                <select asp-for="SpecializationId" class="form-select" asp-items="Model.Specializations">
+                                    <option value="">-- Select Specialization --</option>
+                                </select>
+                                <span asp-validation-for="SpecializationId" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="ClinicId" class="form-label fw-bold"></label>
+                                <select asp-for="ClinicId" class="form-select" asp-items="Model.Clinics">
+                                    <option value="">-- Select Clinic --</option>
+                                </select>
+                                <span asp-validation-for="ClinicId" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label asp-for="ExperienceYears" class="form-label fw-bold"></label>
+                                <input asp-for="ExperienceYears" class="form-control" />
+                                <span asp-validation-for="ExperienceYears" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="Fees" class="form-label fw-bold"></label>
+                                <div class="input-group">
+                                    <span class="input-group-text">$</span>
+                                    <input asp-for="Fees" class="form-control" type="number" step="0.01" />
+                                </div>
+                                <span asp-validation-for="Fees" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="About" class="form-label fw-bold"></label>
+                            <textarea asp-for="About" class="form-control" rows="4"></textarea>
+                            <span asp-validation-for="About" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="LicenseUpload" class="form-label fw-bold"></label>
+                            <input asp-for="LicenseUpload" class="form-control" type="file" />
+                            <span asp-validation-for="LicenseUpload" class="text-danger"></span>
+                            @if (!string.IsNullOrEmpty(Model.ExistingLicenseFile))
+                            {
+                                <small class="text-muted d-block mt-1">Current File: <a href="@Model.ExistingLicenseFile" target="_blank">View existing license</a></small>
+                            }
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-2">
+                            <a asp-action="Profile" class="btn btn-secondary">Cancel</a>
+                            <button type="submit" class="btn btn-primary">Save Changes</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
