@@ -176,7 +176,7 @@ namespace Doctor_Reservation_System.Controllers
             await _doctorRepo.SaveAsync();
 
             ViewBag.SuccessMessage = "Profile updated successfully.";
-            return await Profile();
+            return RedirectToAction(nameof(Profile));
         }
     }
 }
