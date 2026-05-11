@@ -27,5 +27,13 @@ namespace Doctor_Reservation_System.Repositories
             return await _context.DoctorSchedules
                 .FirstOrDefaultAsync(s => s.Id == id && s.DoctorId == doctorId);
         }
+
+        
+        public async Task<List<DoctorUnavailableDate>> GetUnavailableDatesByDoctorIdAsync(int doctorId)
+        {
+            return await _context.DoctorUnavailableDates
+                .Where(u => u.DoctorId == doctorId)
+                .ToListAsync();
+        }
     }
 }
