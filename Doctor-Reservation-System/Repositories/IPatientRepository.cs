@@ -1,4 +1,4 @@
-﻿using Doctor_Reservation_System.Models;
+using Doctor_Reservation_System.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace Doctor_Reservation_System.Repositories
@@ -10,6 +10,7 @@ namespace Doctor_Reservation_System.Repositories
         Task<List<Favorite>> GetPatientFavoritesAsync(int patientId);
         Task<Patient> GetPatientWithUserAsync(string userId);
         Task<List<Favorite>> GetPatientFavoritesWithDoctorAsync(int patientId);
+        Task<List<Review>> GetPatientReviewsWithDoctorAsync(int patientId);
 
     }
 }

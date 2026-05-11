@@ -1,0 +1,45 @@
+@model Doctor_Reservation_System.ViewModels.Patient.AddReviewViewModel
+@{
+    ViewData["Title"] = "Add Review";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-body">
+                    <h3 class="card-title mb-4">Leave a Review</h3>
+
+                    <form asp-action="AddReview" asp-controller="Patient" method="post">
+                        @Html.AntiForgeryToken()
+
+                        <input type="hidden" asp-for="DoctorId" />
+                        <input type="hidden" asp-for="PatientId" />
+
+                        <div class="mb-3">
+                            <label class="form-label">Rating (1-5)</label>
+                            <select asp-for="Rate" class="form-select">
+                                <option value="">-- Select Rating --</option>
+                                <option value="1">⭐ 1 - Poor</option>
+                                <option value="2">⭐⭐ 2 - Fair</option>
+                                <option value="3">⭐⭐⭐ 3 - Good</option>
+                                <option value="4">⭐⭐⭐⭐ 4 - Very Good</option>
+                                <option value="5">⭐⭐⭐⭐⭐ 5 - Excellent</option>
+                            </select>
+                            <span asp-validation-for="Rate" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Comment (optional)</label>
+                            <textarea asp-for="Comment" class="form-control" rows="4"
+                                      placeholder="Write your experience..."></textarea>
+                            <span asp-validation-for="Comment" class="text-danger"></span>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100">Submit Review</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

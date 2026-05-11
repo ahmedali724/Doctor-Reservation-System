@@ -1,0 +1,64 @@
+@model Doctor_Reservation_System.ViewModels.Patient.ManageFavoritesViewModel
+@{
+    ViewData["Title"] = "Manage Favorites";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">Favorite Doctors</h4>
+                    <a asp-action="Profile" class="btn btn-light btn-sm">Back to Profile</a>
+                </div>
+                <div class="card-body">
+
+                    @if (Model.Favorites == null || !Model.Favorites.Any())
+                    {
+                        <span class="text-muted">No favorites yet</span>
+                        <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary btn-sm ms-2">Browse Doctors</a>
+                    }
+                    else
+                    {
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>#</th>
+                                    <th>Doctor Name</th>
+                                    <th>Specialization</th>
+                                    <th class="text-end">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{
+                                    int i = 1;
+                                }
+                                @foreach (var item in Model.Favorites)
+                                {
+                                    <tr>
+                                        <td>@i</td>
+                                        <td>@item.DoctorName</td>
+                                        <td>@item.Specialization</td>
+                                        <td class="text-end">
+                                            <form asp-action="RemoveFavorite" method="post">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="favoriteId" value="@item.FavoriteId" />
+                                                <button type="submit" class="btn btn-outline-danger btn-sm">Remove</button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                    i++;
+                                }
+                            </tbody>
+                        </table>
+
+                        <div class="d-flex justify-content-end mt-3">
+                            <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary me-2">Browse Doctors</a>
+                        </div>
+                    }
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
