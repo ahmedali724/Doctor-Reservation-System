@@ -23,6 +23,7 @@ namespace Doctor_Reservation_System.Models
         [Required(ErrorMessage = "End time is required")]
         public TimeSpan EndTime { get; set; }
 
+        // i think status shouldn't be required because when the appointment is created it will be pending by default
         [Required(ErrorMessage = "Status is required")]
         public AppointmentStatus Status { get; set; }
 

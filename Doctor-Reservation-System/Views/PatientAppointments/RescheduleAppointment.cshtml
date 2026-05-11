@@ -1,0 +1,276 @@
+﻿@model Doctor_Reservation_System.ViewModels.BookAppointmentViewModel
+@{
+    ViewData["Title"] = "Reschedule Appointment";
+}
+
+<div class="container py-5">
+
+    @* ── Page Header ── *@
+    <div class="mb-4">
+        <h2 class="fw-bold">
+            <i class="bi bi-calendar-event text-warning"></i> Reschedule Appointment
+        </h2>
+        <p class="text-muted mb-0">
+            Pick a new date and time slot below. Your appointment will be reset to
+            <span class="badge bg-warning text-dark">Pending</span> and await confirmation.
+        </p>
+    </div>
+
+    @* ── Doctor Info Card ── *@
+    <div class="card shadow-sm mb-4 border-0" style="background:#f8f9fa">
+        <div class="card-body d-flex align-items-center gap-4">
+            <img src="@(Model.DoctorImage ?? "/images/default-doctor.png")"
+                 class="rounded-circle border border-3 border-primary"
+                 width="80" height="80"
+                 style="object-fit:cover" alt="Doctor photo" />
+            <div>
+                <h4 class="mb-0">Dr. @Model.DoctorName</h4>
+                <span class="text-muted">@Model.Specialization</span><br />
+                <span class="badge bg-success fs-6 mt-1">Fees: @Model.Fees EGP</span>
+            </div>
+        </div>
+    </div>
+
+    @* ── Hidden fields required by POST ── *@
+    @* ExistingAppointmentId tells the controller this is a reschedule *@
+
+    @* ── Alerts ── *@
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-1"></i>
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-1"></i>
+            @foreach (var err in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+            {
+                <div>@err.ErrorMessage</div>
+            }
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (!Model.AvailableDates.Any())
+    {
+        <div class="alert alert-warning d-flex align-items-center gap-2">
+            <i class="bi bi-calendar-x fs-4"></i>
+            <div>
+                <strong>No available slots</strong> in the next 30 days for this doctor.<br />
+                <small>Please check back later or contact the clinic directly.</small>
+            </div>
+        </div>
+        <a asp-action="PatientAllAppointments" class="btn btn-outline-secondary mt-2">
+            <i class="bi bi-arrow-left"></i> Back to My Appointments
+        </a>
+    }
+    else
+    {
+        <form asp-action="RescheduleAppointment" method="post">
+            @Html.AntiForgeryToken()
+
+            @* Hidden fields *@
+            <input type="hidden" asp-for="DoctorId" />
+            <input type="hidden" asp-for="ExistingAppointmentId" />
+
+            <div class="row g-4">
+
+                @* ── Step 1: Pick a Date ── *@
+                <div class="col-md-5">
+                    <div class="card shadow-sm h-100 border-0">
+                        <div class="card-header text-white"
+                             style="background: linear-gradient(135deg,#0d6efd,#6610f2)">
+                            <i class="bi bi-calendar3"></i>
+                            <strong> Step 1</strong> — Choose a New Date
+                        </div>
+                        <div class="card-body overflow-auto" style="max-height:420px">
+                            @foreach (var dateSlot in Model.AvailableDates)
+                            {
+                                var freeCount = dateSlot.TimeSlots.Count(s => !s.IsBooked);
+                                <div class="date-card border rounded p-3 mb-2"
+                                     data-date="@dateSlot.Date.ToString("yyyy-MM-dd")"
+                                     onclick="selectDate(this)">
+                                    <div class="fw-bold">
+                                        @dateSlot.Date.ToString("dddd, dd MMM yyyy")
+                                    </div>
+                                    <small class="text-success">
+                                        <i class="bi bi-clock-history"></i>
+                                        @freeCount slot(s) available
+                                    </small>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                @* ── Step 2: Pick a Time Slot ── *@
+                <div class="col-md-4">
+                    <div class="card shadow-sm h-100 border-0">
+                        <div class="card-header text-white"
+                             style="background: linear-gradient(135deg,#0dcaf0,#0d6efd)">
+                            <i class="bi bi-clock"></i>
+                            <strong> Step 2</strong> — Choose a New Time
+                        </div>
+                        <div class="card-body overflow-auto" style="max-height:420px">
+                            <div id="slots-container">
+                                <p class="text-muted fst-italic">
+                                    <i class="bi bi-arrow-left"></i> Select a date first
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                @* ── Step 3: Notes & Confirm ── *@
+                <div class="col-md-3">
+                    <div class="card shadow-sm h-100 border-0">
+                        <div class="card-header text-white"
+                             style="background: linear-gradient(135deg,#198754,#20c997)">
+                            <i class="bi bi-check2-circle"></i>
+                            <strong> Step 3</strong> — Confirm
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">
+                                    <i class="bi bi-calendar-date text-primary"></i>
+                                    New Date
+                                </label>
+                                <input type="text" id="display-date"
+                                       class="form-control" readonly placeholder="—" />
+                                <input type="hidden" asp-for="SelectedDate" id="SelectedDate" />
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">
+                                    <i class="bi bi-clock text-info"></i>
+                                    New Time
+                                </label>
+                                <input type="text" id="display-time"
+                                       class="form-control" readonly placeholder="—" />
+                                <input type="hidden" asp-for="SelectedStartTime"
+                                       id="SelectedStartTime" />
+                            </div>
+                            <div class="mb-3">
+                                <label asp-for="Notes" class="form-label fw-semibold">
+                                    <i class="bi bi-pencil-square text-secondary"></i>
+                                    Notes
+                                    <span class="text-muted fw-normal">(optional)</span>
+                                </label>
+                                <textarea asp-for="Notes" class="form-control"
+                                          rows="3"
+                                          placeholder="Any updated symptoms or notes..."></textarea>
+                            </div>
+
+                            <button type="submit" id="btn-confirm"
+                                    class="btn btn-warning w-100 fw-bold" disabled>
+                                <i class="bi bi-calendar-check"></i> Confirm Reschedule
+                            </button>
+
+                            <a asp-action="PatientAllAppointments"
+                                   class="btn btn-outline-secondary w-100 mt-2">
+                                <i class="bi bi-x-circle"></i> Cancel
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+            </div><!-- /row -->
+        </form>
+    }
+</div>
+
+@* ── Hidden JSON data for JS ── *@
+@{
+    var slotsJson = System.Text.Json.JsonSerializer.Serialize(
+        Model.AvailableDates.Select(d => new
+        {
+            date = d.Date.ToString("yyyy-MM-dd"),
+            slots = d.TimeSlots.Select(s => new
+            {
+                start = s.StartTime.ToString(@"hh\:mm"),
+                end = s.EndTime.ToString(@"hh\:mm"),
+                isBooked = s.IsBooked,
+                display = s.Display
+            })
+        }));
+}
+<script>
+    const availableData = @Html.Raw(slotsJson);
+
+    function selectDate(el) {
+        // Highlight selected date card
+        document.querySelectorAll('.date-card').forEach(c => {
+            c.classList.remove('border-primary', 'bg-primary', 'text-white');
+        });
+        el.classList.add('border-primary', 'bg-primary', 'text-white');
+
+        const date = el.dataset.date;
+        document.getElementById('SelectedDate').value = date;
+        document.getElementById('display-date').value =
+            new Date(date + 'T00:00:00').toDateString();
+
+        // Reset time selection
+        document.getElementById('SelectedStartTime').value = '';
+        document.getElementById('display-time').value = '';
+        document.getElementById('btn-confirm').disabled = true;
+
+        renderSlots(date);
+    }
+
+    function renderSlots(date) {
+        const container = document.getElementById('slots-container');
+        const entry = availableData.find(d => d.date === date);
+
+        if (!entry || entry.slots.length === 0) {
+            container.innerHTML = '<p class="text-danger"><i class="bi bi-calendar-x"></i> No slots for this day.</p>';
+            return;
+        }
+
+        container.innerHTML = entry.slots.map(s => s.isBooked
+            ? `<button type="button"
+                   class="btn btn-outline-secondary w-100 mb-2" disabled>
+                   🔴 ${s.display} — Booked
+               </button>`
+            : `<button type="button"
+                   class="btn btn-outline-success w-100 mb-2 slot-btn"
+                   data-start="${s.start}"
+                   data-display="${s.display}"
+                   onclick="selectSlot(this)">
+                   🟢 ${s.display}
+               </button>`
+        ).join('');
+    }
+
+    function selectSlot(el) {
+        document.querySelectorAll('.slot-btn').forEach(b => {
+            b.classList.remove('btn-success', 'text-white');
+            b.classList.add('btn-outline-success');
+        });
+        el.classList.remove('btn-outline-success');
+        el.classList.add('btn-success', 'text-white');
+
+        document.getElementById('SelectedStartTime').value = el.dataset.start;
+        document.getElementById('display-time').value = el.dataset.display;
+        document.getElementById('btn-confirm').disabled = false;
+    }
+</script>
+
+<style>
+    .date-card {
+        cursor: pointer;
+        transition: all .2s ease;
+    }
+
+        .date-card:hover {
+            border-color: #0d6efd !important;
+            background: #f0f6ff;
+            transform: translateX(3px);
+        }
+
+        .date-card.bg-primary small {
+            color: #cfe8ff !important;
+        }
+</style>
