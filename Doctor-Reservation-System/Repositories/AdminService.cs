@@ -1,4 +1,4 @@
-﻿using Doctor_Reservation_System.Models;
+using Doctor_Reservation_System.Models;
 using Doctor_Reservation_System.ViewModels.Admin;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -8,23 +8,29 @@ namespace Doctor_Reservation_System.Repositories
     public class AdminService : IAdminService
     {
         private readonly IDoctorRepository _doctorRepo;
+        private readonly IPatientRepository _patientRepo;
         private readonly IGenericRepository<ApplicationUser> _userRepo;
         private readonly IGenericRepository<Specialization> _specRepo;
         private readonly IGenericRepository<Review> _reviewRepo;
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly Doctor_Reservation_System.Data.AppDbContext _context;
 
         public AdminService(
             IDoctorRepository doctorRepo,
             IGenericRepository<ApplicationUser> userRepo,
             IGenericRepository<Specialization> specRepo,
             IGenericRepository<Review> reviewRepo,
-            UserManager<ApplicationUser> userManager)
+            IPatientRepository patientRepo,
+            UserManager<ApplicationUser> userManager,
+            Doctor_Reservation_System.Data.AppDbContext context)
         {
             _doctorRepo = doctorRepo;
+            _patientRepo = patientRepo;
             _userRepo = userRepo;
             _specRepo = specRepo;
             _reviewRepo = reviewRepo;
             _userManager = userManager;
+            _context = context;
         }
 
         public async Task<AdminDashboardVM> GetDashboardData()
@@ -44,6 +50,40 @@ namespace Doctor_Reservation_System.Repositories
             return model;
         }
 
+        public async Task<ReportsVM> GetReportsData()
+        {
+            var totalAppointments = await _context.Appointments.CountAsync();
+            var totalRevenue = await _context.Payments
+                .Where(p => p.PaymentStatus == "Completed" || p.PaymentStatus == "Paid")
+                .SumAsync(p => p.Amount);
+
+            var mostBookedDoctors = await _context.Appointments
+                .GroupBy(a => a.DoctorId)
+                .Select(g => new
+                {
+                    DoctorId = g.Key,
+                    Count = g.Count()
+                })
+                .OrderByDescending(x => x.Count)
+                .Take(5)
+                .Join(_context.Doctors.Include(d => d.User).Include(d => d.Specialization),
+                      a => a.DoctorId,
+                      d => d.Id,
+                      (a, d) => new TopDoctorVM
+                      {
+                          DoctorName = d.User.FullName,
+                          Specialization = d.Specialization.Name,
+                          AppointmentCount = a.Count
+                      })
+                .ToListAsync();
+
+            return new ReportsVM
+            {
+                TotalAppointments = totalAppointments,
+                TotalRevenue = totalRevenue,
+                MostBookedDoctors = mostBookedDoctors
+            };
+        }
 
         // ===== Doctors =====
 
@@ -158,15 +198,30 @@ namespace Doctor_Reservation_System.Repositories
             await _reviewRepo.SaveAsync();
         }
 
-        public async Task HideReview(int reviewId)
+        //public async Task HideReview(int reviewId)
+        //{
+        //    var review = await _reviewRepo.GetByIdAsync(reviewId);
+
+        //    // بدل delete نخليها hidden (لو عندك property)
+        //    review.Comment = "[Hidden by Admin]";
+
+        //    _reviewRepo.Update(review);
+        //    await _reviewRepo.SaveAsync();
+        //}
+
+        public async Task DeleteUser(string userId)
         {
-            var review = await _reviewRepo.GetByIdAsync(reviewId);
+            var user = await _userManager.FindByIdAsync(userId);
+            if (user == null) return;
 
-            // بدل delete نخليها hidden (لو عندك property)
-            review.Comment = "[Hidden by Admin]";
+            if (user.Patient != null)
+                _patientRepo.Delete(user.Patient);
 
-            _reviewRepo.Update(review);
-            await _reviewRepo.SaveAsync();
+            if (user.Doctor != null)
+                _doctorRepo.Delete(user.Doctor);
+
+            await _userManager.DeleteAsync(user);
+            await _userRepo.SaveAsync();
         }
     }
 }

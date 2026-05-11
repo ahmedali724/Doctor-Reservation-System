@@ -1,0 +1,49 @@
+@model Doctor_Reservation_System.Models.ApplicationUser
+
+@{
+    ViewData["Title"] = "User Details";
+}
+
+<div class="container mt-4">
+    <h2>User Details</h2>
+    <hr />
+
+    @if (Model == null)
+    {
+        <div class="alert alert-danger">User not found.</div>
+        <a asp-action="Users" class="btn btn-secondary">Back to List</a>
+    }
+    else
+    {
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <dl class="row">
+                    <dt class="col-sm-3">ID</dt>
+                    <dd class="col-sm-9">@Model.Id</dd>
+
+                    <dt class="col-sm-3">Email</dt>
+                    <dd class="col-sm-9">@Model.Email</dd>
+
+                    <dt class="col-sm-3">Full Name</dt>
+                    <dd class="col-sm-9">@Model.FullName</dd>
+
+                    <dt class="col-sm-3">Gender</dt>
+                    <dd class="col-sm-9">@Model.Gender</dd>
+
+                    <dt class="col-sm-3">Birth Date</dt>
+                    <dd class="col-sm-9">@Model.BirthDate.ToShortDateString()</dd>
+
+                    <dt class="col-sm-3">Address</dt>
+                    <dd class="col-sm-9">@Model.Address</dd>
+
+                    <dt class="col-sm-3">Phone Number</dt>
+                    <dd class="col-sm-9">@Model.PhoneNumber</dd>
+                </dl>
+            </div>
+            <div class="card-footer bg-white">
+                <a asp-action="AssignRole" asp-route-id="@Model.Id" class="btn btn-warning">Assign Role</a>
+                <a asp-action="Users" class="btn btn-secondary">Back to List</a>
+            </div>
+        </div>
+    }
+</div>

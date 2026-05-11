@@ -1,4 +1,4 @@
-﻿using Doctor_Reservation_System.Data;
+using Doctor_Reservation_System.Data;
 using Microsoft.EntityFrameworkCore;
 
 namespace Doctor_Reservation_System.Repositories

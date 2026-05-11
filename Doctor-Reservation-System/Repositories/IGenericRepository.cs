@@ -1,4 +1,4 @@
-﻿namespace Doctor_Reservation_System.Repositories
+namespace Doctor_Reservation_System.Repositories
 {
     public interface IGenericRepository<T> where T : class
     {
