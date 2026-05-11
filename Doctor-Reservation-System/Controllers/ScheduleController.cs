@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Authorization;
 
 namespace Doctor_Reservation_System.Controllers
 {
-    [Authorize(Roles = "Doctor")]
+    //[Authorize(Roles = "Doctor")]
     public class ScheduleController : Controller
     {
         private readonly IScheduleRepository _scheduleRepository;

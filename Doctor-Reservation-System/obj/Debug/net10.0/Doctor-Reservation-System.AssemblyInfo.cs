@@ -15,7 +15,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Doctor-Reservation-System")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+e971da6980c2bcf65ead95a0d1be9e9090eac332")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+ac0eb07dd32da6005e4d2a9cbe0e3e0e144823bf")]
 [assembly: System.Reflection.AssemblyProductAttribute("Doctor-Reservation-System")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Doctor-Reservation-System")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

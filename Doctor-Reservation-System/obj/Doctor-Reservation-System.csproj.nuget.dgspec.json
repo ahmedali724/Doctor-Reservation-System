@@ -1,23 +1,23 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\Youssef Som3a\\Desktop\\MVCFinal\\Doctor-Reservation-System\\Doctor-Reservation-System\\Doctor-Reservation-System.csproj": {}
+    "G:\\ITI 9M\\MVC\\Project\\Doctor-Reservation-System\\Doctor-Reservation-System\\Doctor-Reservation-System.csproj": {}
   },
   "projects": {
-    "C:\\Users\\Youssef Som3a\\Desktop\\MVCFinal\\Doctor-Reservation-System\\Doctor-Reservation-System\\Doctor-Reservation-System.csproj": {
+    "G:\\ITI 9M\\MVC\\Project\\Doctor-Reservation-System\\Doctor-Reservation-System\\Doctor-Reservation-System.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\Youssef Som3a\\Desktop\\MVCFinal\\Doctor-Reservation-System\\Doctor-Reservation-System\\Doctor-Reservation-System.csproj",
+        "projectUniqueName": "G:\\ITI 9M\\MVC\\Project\\Doctor-Reservation-System\\Doctor-Reservation-System\\Doctor-Reservation-System.csproj",
         "projectName": "Doctor-Reservation-System",
-        "projectPath": "C:\\Users\\Youssef Som3a\\Desktop\\MVCFinal\\Doctor-Reservation-System\\Doctor-Reservation-System\\Doctor-Reservation-System.csproj",
-        "packagesPath": "C:\\Users\\Youssef Som3a\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\Youssef Som3a\\Desktop\\MVCFinal\\Doctor-Reservation-System\\Doctor-Reservation-System\\obj\\",
+        "projectPath": "G:\\ITI 9M\\MVC\\Project\\Doctor-Reservation-System\\Doctor-Reservation-System\\Doctor-Reservation-System.csproj",
+        "packagesPath": "C:\\Users\\omarb\\.nuget\\packages\\",
+        "outputPath": "G:\\ITI 9M\\MVC\\Project\\Doctor-Reservation-System\\Doctor-Reservation-System\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
         ],
         "configFilePaths": [
-          "C:\\Users\\Youssef Som3a\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Users\\omarb\\AppData\\Roaming\\NuGet\\NuGet.Config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],
@@ -30,7 +30,6 @@
         },
         "frameworks": {
           "net10.0": {
-            "framework": "net10.0",
             "targetAlias": "net10.0",
             "projectReferences": {}
           }
@@ -49,7 +48,6 @@
       },
       "frameworks": {
         "net10.0": {
-          "framework": "net10.0",
           "targetAlias": "net10.0",
           "dependencies": {
             "Microsoft.AspNetCore.Authentication.JwtBearer": {
@@ -79,6 +77,10 @@
               "suppressParent": "All",
               "target": "Package",
               "version": "[10.0.7, )"
+            },
+            "Microsoft.VisualStudio.Web.CodeGeneration.Design": {
+              "target": "Package",
+              "version": "[10.0.2, )"
             }
           },
           "imports": [
@@ -100,7 +102,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.203/PortableRuntimeIdentifierGraph.json",
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.201/PortableRuntimeIdentifierGraph.json",
           "packagesToPrune": {
             "Microsoft.AspNetCore": "(,10.0.32767]",
             "Microsoft.AspNetCore.Antiforgery": "(,10.0.32767]",
