@@ -1,0 +1,114 @@
+@model Doctor_Reservation_System.ViewModels.Account.RegisterPatientViewModel
+
+@{
+    ViewData["Title"] = "Patient Registration";
+}
+
+<div class="auth-container py-5">
+    <div class="auth-card" style="max-width: 620px;">
+        <div class="auth-header">
+            <a asp-controller="Home" asp-action="Index">
+                <img src="~/Logo2.png" alt="Tabibi" class="auth-logo" style="height: 48px; width: auto;" />
+            </a>
+            <h1>Create Patient Account</h1>
+            <p><strong>Your Health, Our Priority.</strong> Join Tabibi to book appointments with top doctors.</p>
+        </div>
+
+        <form asp-action="RegisterPatient" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small border-0 mb-4" role="alert"></div>
+
+            <div class="row g-3">
+                <div class="col-12">
+                    <div class="form-floating">
+                        <input asp-for="FullName" class="form-control" placeholder="John Doe" />
+                        <label asp-for="FullName">Full Name</label>
+                        <span asp-validation-for="FullName" class="text-danger small mt-1 d-block"></span>
+                    </div>
+                </div>
+
+                <div class="col-12">
+                    <div class="form-floating">
+                        <input asp-for="Email" class="form-control" placeholder="name@example.com" />
+                        <label asp-for="Email">Email Address</label>
+                        <span asp-validation-for="Email" class="text-danger small mt-1 d-block"></span>
+                    </div>
+                </div>
+
+                <div class="col-12">
+                    <div class="password-toggle-wrapper">
+                        <div class="form-floating">
+                            <input asp-for="Password" type="password" class="form-control" id="regPassword" placeholder="Password" />
+                            <label asp-for="Password">Password</label>
+                        </div>
+                        <button type="button" class="password-toggle-btn" data-password-toggle="#regPassword" aria-label="Toggle password visibility">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                        <span asp-validation-for="Password" class="text-danger small mt-1 d-block"></span>
+                    </div>
+                </div>
+
+                <div class="col-12">
+                    <div class="password-toggle-wrapper">
+                        <div class="form-floating">
+                            <input asp-for="ConfirmPassword" type="password" class="form-control" id="confirmPassword" placeholder="Confirm Password" />
+                            <label asp-for="ConfirmPassword">Confirm Password</label>
+                        </div>
+                        <button type="button" class="password-toggle-btn" data-password-toggle="#confirmPassword" aria-label="Toggle password visibility">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                        <span asp-validation-for="ConfirmPassword" class="text-danger small mt-1 d-block"></span>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-floating">
+                        <select asp-for="Gender" asp-items="Html.GetEnumSelectList<Gender>()" class="form-select">
+                            <option value="">Select Gender</option>
+                        </select>
+                        <label asp-for="Gender">Gender</label>
+                        <span asp-validation-for="Gender" class="text-danger small mt-1 d-block"></span>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-floating">
+                        <input asp-for="BirthDate" type="date" class="form-control" placeholder="Birth Date" />
+                        <label asp-for="BirthDate">Date of Birth</label>
+                        <span asp-validation-for="BirthDate" class="text-danger small mt-1 d-block"></span>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-floating">
+                        <select asp-for="BloodType" asp-items="Html.GetEnumSelectList<BloodType>()" class="form-select">
+                            <option value="">Select Blood Type</option>
+                        </select>
+                        <label asp-for="BloodType">Blood Type</label>
+                        <span asp-validation-for="BloodType" class="text-danger small mt-1 d-block"></span>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-floating">
+                        <input asp-for="Address" class="form-control" placeholder="Address" />
+                        <label asp-for="Address">Address</label>
+                        <span asp-validation-for="Address" class="text-danger small mt-1 d-block"></span>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 py-2 fw-bold mt-4 mb-3 shadow-sm">
+                <i class="bi bi-person-check me-2"></i> Create Patient Account
+            </button>
+
+            <div class="text-center small text-muted">
+                <p class="mb-1">Are you a doctor? <a asp-action="RegisterDoctor" class="fw-semibold text-decoration-none">Register as Doctor</a></p>
+                <p class="mb-0">Already have an account? <a asp-action="Login" class="fw-semibold text-decoration-none">Log in here</a></p>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+}

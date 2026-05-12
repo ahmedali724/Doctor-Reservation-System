@@ -1,12 +1,9 @@
-using System.Text;
 using Doctor_Reservation_System.Data;
 using Doctor_Reservation_System.Data.Seeding;
 using Doctor_Reservation_System.Models;
 using Doctor_Reservation_System.Services;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.IdentityModel.Tokens;
 using Doctor_Reservation_System.Repositories;
 
 namespace Doctor_Reservation_System
@@ -17,102 +14,71 @@ namespace Doctor_Reservation_System
         {
             var builder = WebApplication.CreateBuilder(args);
 
-            // Add services to the container.
+            // MVC
             builder.Services.AddControllersWithViews();
 
-
+            // Application services
             builder.Services.AddScoped<EmailService>();
             builder.Services.AddScoped<AppointmentSlotService>();
 
-
+            // Database
             builder.Services.AddDbContext<AppDbContext>(options =>
-            options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+                options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
+            // Repositories
             builder.Services.AddScoped<IPatientRepository, PatientRepository>();
             builder.Services.AddScoped<IDoctorRepository, DoctorRepository>();
-            builder.Services.AddScoped<IPatientRepository, PatientRepository>();
             builder.Services.AddScoped<IScheduleRepository, ScheduleRepository>();
             builder.Services.AddScoped<IAppointmentRepository, AppointmentRepository>();
             builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
             builder.Services.AddScoped<IUserDeletionService, UserDeletionService>();
             builder.Services.AddScoped<IReviewRepository, ReviewRepository>();
-
             builder.Services.AddScoped<IAdminService, AdminService>();
 
-            builder.Services.AddIdentity<ApplicationUser, IdentityRole>()
-            .AddEntityFrameworkStores<AppDbContext>()
-            .AddDefaultTokenProviders();
-
             // Identity
+            builder.Services.AddIdentity<ApplicationUser, IdentityRole>()
+                .AddEntityFrameworkStores<AppDbContext>()
+                .AddDefaultTokenProviders();
+
             builder.Services.ConfigureApplicationCookie(options =>
             {
                 options.LoginPath = "/Account/Login";
+                options.AccessDeniedPath = "/Account/AccessDenied";
             });
-
-
-            // JWT
-            builder.Services.AddAuthentication(options =>
-            {
-                options.DefaultAuthenticateScheme = IdentityConstants.ApplicationScheme;
-                options.DefaultChallengeScheme = IdentityConstants.ApplicationScheme;
-            })
-            .AddJwtBearer(options =>
-            {
-                options.TokenValidationParameters = new TokenValidationParameters
-                {
-                    ValidateIssuer = true,
-                    ValidateAudience = true,
-                    ValidateLifetime = true,
-                    ValidateIssuerSigningKey = true,
-
-                    ValidIssuer = builder.Configuration["JWT:Issuer"],
-                    ValidAudience = builder.Configuration["JWT:Audience"],
-
-                    IssuerSigningKey = new SymmetricSecurityKey(
-                        Encoding.UTF8.GetBytes(builder.Configuration["JWT:SecretKey"]))
-                };
-            });
-
-
-
 
             var app = builder.Build();
 
-            // Configure the HTTP request pipeline.
+            // HTTP pipeline
             if (!app.Environment.IsDevelopment())
             {
                 app.UseExceptionHandler("/Home/Error");
             }
-            app.UseRouting();
 
+            app.UseRouting();
             app.UseAuthentication();
             app.UseAuthorization();
-
             app.MapStaticAssets();
 
-            // Seed Roles
-            Task.Run(async () =>
+            // Seed roles
+            using (var scope = app.Services.CreateScope())
             {
-                using var scope = app.Services.CreateScope();
                 var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
                 await RoleSeeder.SeedRolesAsync(roleManager);
-            }).Wait();
+            }
 
-            // Seed Db
+            // Seed data
             using (var scope = app.Services.CreateScope())
             {
                 var services = scope.ServiceProvider;
-
                 var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
                 var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
-                var context = services.GetRequiredService<AppDbContext>();
-
-                await DbSeeder.SeedAsync(userManager, roleManager, context);
+                var dbContext = services.GetRequiredService<AppDbContext>();
+                await DbSeeder.SeedAsync(userManager, roleManager, dbContext);
             }
 
             app.MapControllerRoute(
-             name: "default",
-             pattern: "{controller=Account}/{action=Welcome}/{id?}");
+                name: "default",
+                pattern: "{controller=Home}/{action=Index}/{id?}");
 
             app.Run();
         }

@@ -1,64 +1,74 @@
 @model Doctor_Reservation_System.ViewModels.Patient.ManageFavoritesViewModel
 @{
-    ViewData["Title"] = "Manage Favorites";
+    ViewData["Title"] = "My Favorites";
 }
 
-<div class="container mt-4">
-    <div class="row justify-content-center">
-        <div class="col-md-8">
-            <div class="card shadow-sm border-0">
-                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
-                    <h4 class="mb-0">Favorite Doctors</h4>
-                    <a asp-action="Profile" class="btn btn-light btn-sm">Back to Profile</a>
-                </div>
+<div class="dashboard-wrapper tabibi-full-bleed">
+    <partial name="_DashboardSidebar" />
+
+    <main class="dashboard-content">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h1 class="h3 mb-1 fw-bold text-primary">Favorite Doctors</h1>
+                <p class="text-muted small mb-0">Doctors you've saved for quick access</p>
+            </div>
+            <a asp-controller="Home" asp-action="Index" class="btn btn-tabibi-accent shadow-sm btn-sm">
+                <i class="bi bi-search me-1"></i> Find More Doctors
+            </a>
+        </div>
+
+        @if (Model.Favorites == null || !Model.Favorites.Any())
+        {
+            <div class="card border-0 shadow-sm py-5 text-center">
                 <div class="card-body">
-
-                    @if (Model.Favorites == null || !Model.Favorites.Any())
-                    {
-                        <span class="text-muted">No favorites yet</span>
-                        <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary btn-sm ms-2">Browse Doctors</a>
-                    }
-                    else
-                    {
-                        <table class="table table-hover align-middle">
-                            <thead class="table-light">
-                                <tr>
-                                    <th>#</th>
-                                    <th>Doctor Name</th>
-                                    <th>Specialization</th>
-                                    <th class="text-end">Action</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @{
-                                    int i = 1;
-                                }
-                                @foreach (var item in Model.Favorites)
-                                {
-                                    <tr>
-                                        <td>@i</td>
-                                        <td>@item.DoctorName</td>
-                                        <td>@item.Specialization</td>
-                                        <td class="text-end">
-                                            <form asp-action="RemoveFavorite" method="post">
-                                                @Html.AntiForgeryToken()
-                                                <input type="hidden" name="favoriteId" value="@item.FavoriteId" />
-                                                <button type="submit" class="btn btn-outline-danger btn-sm">Remove</button>
-                                            </form>
-                                        </td>
-                                    </tr>
-                                    i++;
-                                }
-                            </tbody>
-                        </table>
-
-                        <div class="d-flex justify-content-end mt-3">
-                            <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary me-2">Browse Doctors</a>
-                        </div>
-                    }
-
+                    <div class="mb-4">
+                        <span class="badge rounded-circle bg-tabibi-soft p-4">
+                            <i class="bi bi-heart text-primary fs-1"></i>
+                        </span>
+                    </div>
+                    <h4 class="fw-bold text-dark">No Favorites Yet</h4>
+                    <p class="text-muted mb-4">Save doctors you trust to find them easily next time.</p>
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-primary px-4 rounded-pill">Explore Doctors</a>
                 </div>
             </div>
-        </div>
-    </div>
+        }
+        else
+        {
+            <div class="row g-4">
+                @foreach (var item in Model.Favorites)
+                {
+                    <div class="col-md-6 col-xl-4">
+                        <div class="card h-100 border-0 shadow-sm hover-shadow transition-all">
+                            <div class="card-body p-4">
+                                <div class="d-flex align-items-center gap-3 mb-3">
+                                    <div class="avatar-md bg-tabibi-soft text-primary rounded-circle d-flex align-items-center justify-content-center fw-bold" style="width: 3.5rem; height: 3.5rem; font-size: 1.25rem;">
+                                        @(item.DoctorName.Length > 0 ? item.DoctorName.Substring(0, 1) : "D")
+                                    </div>
+                                    <div>
+                                        <h5 class="fw-bold mb-0 text-dark">Dr. @item.DoctorName</h5>
+                                        <span class="badge bg-accent-subtle text-accent rounded-pill px-3 py-1 small mt-1">@item.Specialization</span>
+                                    </div>
+                                </div>
+                                <div class="mb-4">
+                                    <div class="d-flex align-items-center gap-2 text-muted small mb-1">
+                                        <i class="bi bi-geo-alt"></i> @item.ClinicName
+                                    </div>
+                                </div>
+                                <div class="d-flex gap-2">
+                                    <a asp-controller="Search" asp-action="DoctorDetails" asp-route-id="@item.DoctorId" class="btn btn-sm btn-outline-primary flex-grow-1">View Profile</a>
+                                    <form asp-action="RemoveFavorite" method="post" class="flex-shrink-0">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="favoriteId" value="@item.FavoriteId" />
+                                        <button type="submit" class="btn btn-sm btn-light border text-danger" title="Remove from Favorites">
+                                            <i class="bi bi-heart-fill"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </main>
 </div>

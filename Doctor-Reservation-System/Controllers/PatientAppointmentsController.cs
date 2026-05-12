@@ -15,6 +15,7 @@ using System.Threading.Tasks;
 
 namespace Doctor_Reservation_System.Controllers
 {
+    [Authorize(Roles = "Patient")]
     public class PatientAppointmentsController : Controller
     {
         private readonly IAppointmentRepository _appointmentRepo;

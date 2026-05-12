@@ -1,96 +1,123 @@
-﻿@model IEnumerable<Doctor_Reservation_System.Models.Appointment>
-
+@model IEnumerable<Doctor_Reservation_System.Models.Appointment>
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "All Appointments";
 }
 
-<h1>Index</h1>
+<div class="dashboard-wrapper tabibi-full-bleed">
+    <partial name="_DashboardSidebar" />
 
-<p>
-    <a asp-action="Create">Create New</a>
-</p>
-<table class="table">
-    <thead>
-        <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.AppointmentDate)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.StartTime)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.EndTime)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Status)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Notes)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.CreatedAt)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Doctor)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Patient)
-            </th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-@foreach (var item in Model) {
-        <tr>
-            <td>
-                @Html.DisplayFor(modelItem => item.AppointmentDate)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.StartTime)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.EndTime)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Status)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Notes)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.CreatedAt)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Doctor.Id)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Patient.Id)
-            </td>
-            <td>
-                    <form asp-action="ConfirmAppointment" asp-route-id="@item.Id" method="post" style="display:inline;">
-                        @Html.AntiForgeryToken()
-                        <button type="submit" class="btn btn-link p-0 m-0"
-                                onclick="return confirm('Are you sure you want to confirm this appointment?')">
-                            Confirm Appointment
-                        </button>
-                    </form> |
-                    <form asp-action="RejectAppointment" asp-route-id="@item.Id" method="post" style="display:inline;">
-                        @Html.AntiForgeryToken()
-                        <button type="submit" class="btn btn-link p-0 m-0"
-                                onclick="return confirm('Are you sure you want to reject this appointment?')">
-                            Reject Appointment
-                        </button>
-                    </form> |
-                    <form asp-action="CompleteAppointment" asp-route-id="@item.Id" method="post" style="display:inline;">
-                        @Html.AntiForgeryToken()
-                        <button type="submit" class="btn btn-link p-0 m-0"
-                                onclick="return confirm('Are you sure you want to compelete this appointment?')">
-                            Compelete Appointment
-                        </button>
-                    </form> |
-    
-            </td>
-        </tr>
-}
-    </tbody>
-</table>
+    <main class="dashboard-content">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h1 class="h3 mb-1 fw-bold text-primary">All Appointments</h1>
+                <p class="text-muted small mb-0">Manage and track your full medical schedule</p>
+            </div>
+        </div>
+
+        @if (Model == null || !Model.Any())
+        {
+            <div class="empty-state-card border-0 shadow-sm py-5">
+                <i class="bi bi-calendar-x empty-state-icon opacity-25"></i>
+                <h4 class="fw-bold text-dark">No Appointments Found</h4>
+                <p class="text-muted mb-0">Your appointment history is currently empty.</p>
+            </div>
+        }
+        else
+        {
+            <div class="card border-0 shadow-sm overflow-hidden animate-fade-in">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0 tabibi-table">
+                        <thead>
+                            <tr>
+                                <th class="ps-4">Patient</th>
+                                <th>Date & Time</th>
+                                <th>Status</th>
+                                <th>Notes</th>
+                                <th class="pe-4 text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td class="ps-4">
+                                        <div class="d-flex align-items-center gap-3">
+                                            <div class="avatar-initials bg-tabibi-soft text-primary">
+                                                @(item.Patient?.User?.FullName?.Length > 0 ? item.Patient.User.FullName.Substring(0, 1) : "P")
+                                            </div>
+                                            <div class="fw-bold text-dark">@(item.Patient?.User?.FullName ?? "Patient")</div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="fw-600 text-dark">@item.AppointmentDate.ToString("dd MMM yyyy")</div>
+                                        <div class="small text-muted">@item.StartTime.ToString(@"hh\:mm") - @item.EndTime.ToString(@"hh\:mm")</div>
+                                    </td>
+                                    <td>
+                                        @{
+                                            var statusClass = item.Status switch
+                                            {
+                                                Doctor_Reservation_System.Models.AppointmentStatus.Confirmed => "badge-soft-success",
+                                                Doctor_Reservation_System.Models.AppointmentStatus.Pending => "badge-soft-warning",
+                                                Doctor_Reservation_System.Models.AppointmentStatus.Rejected => "badge-soft-danger",
+                                                Doctor_Reservation_System.Models.AppointmentStatus.Cancelled => "badge-soft-danger",
+                                                Doctor_Reservation_System.Models.AppointmentStatus.Completed => "badge-soft-primary",
+                                                _ => "bg-light text-muted"
+                                            };
+                                        }
+                                        <span class="badge @statusClass px-3 py-1 rounded-pill small">@item.Status</span>
+                                    </td>
+                                    <td>
+                                        <div class="small text-muted text-truncate" style="max-width: 150px;" title="@item.Notes">
+                                            @(string.IsNullOrEmpty(item.Notes) ? "No notes" : item.Notes)
+                                        </div>
+                                    </td>
+                                    <td class="pe-4 text-end">
+                                        <div class="dropdown">
+                                            <button class="btn btn-sm btn-light border-0 rounded-circle shadow-none" type="button" data-bs-toggle="dropdown">
+                                                <i class="bi bi-three-dots-vertical"></i>
+                                            </button>
+                                            <ul class="dropdown-menu dropdown-menu-end border-0 shadow-sm rounded-3">
+                                                @if (item.Status == Doctor_Reservation_System.Models.AppointmentStatus.Pending)
+                                                {
+                                                    <li>
+                                                        <form asp-action="ConfirmAppointment" asp-route-id="@item.Id" method="post">
+                                                            @Html.AntiForgeryToken()
+                                                            <button type="submit" class="dropdown-item text-success small fw-600" onclick="return confirm('Confirm this appointment?')">
+                                                                <i class="bi bi-check-circle me-2"></i> Confirm
+                                                            </button>
+                                                        </form>
+                                                    </li>
+                                                    <li>
+                                                        <form asp-action="RejectAppointment" asp-route-id="@item.Id" method="post">
+                                                            @Html.AntiForgeryToken()
+                                                            <button type="submit" class="dropdown-item text-danger small fw-600" onclick="return confirm('Reject this appointment?')">
+                                                                <i class="bi bi-x-circle me-2"></i> Reject
+                                                            </button>
+                                                        </form>
+                                                    </li>
+                                                }
+                                                @if (item.Status == Doctor_Reservation_System.Models.AppointmentStatus.Confirmed)
+                                                {
+                                                    <li>
+                                                        <form asp-action="CompleteAppointment" asp-route-id="@item.Id" method="post">
+                                                            @Html.AntiForgeryToken()
+                                                            <button type="submit" class="dropdown-item text-primary small fw-600" onclick="return confirm('Mark as completed?')">
+                                                                <i class="bi bi-check2-all me-2"></i> Mark Completed
+                                                            </button>
+                                                        </form>
+                                                    </li>
+                                                }
+                                                <li><hr class="dropdown-divider opacity-50"></li>
+                                                <li><a class="dropdown-item small text-muted" href="#"><i class="bi bi-info-circle me-2"></i> View Details</a></li>
+                                            </ul>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+    </main>
+</div>

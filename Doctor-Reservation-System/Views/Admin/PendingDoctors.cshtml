@@ -1,54 +1,91 @@
 @model IEnumerable<Doctor_Reservation_System.Models.Doctor>
-
 @{
     ViewData["Title"] = "Pending Doctors";
 }
 
-<div class="container mt-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2>Pending Doctors</h2>
-    </div>
+<div class="dashboard-wrapper tabibi-full-bleed">
+    <partial name="_DashboardSidebar" />
 
-    @if (!Model.Any())
-    {
-        <div class="alert alert-info">No pending doctors at the moment.</div>
-    }
-    else
-    {
-        <div class="table-responsive shadow-sm rounded">
-            <table class="table table-hover table-striped mb-0">
-                <thead class="table-dark">
-                    <tr>
-                        <th>ID</th>
-                        <th>Name</th>
-                        <th>Specialization</th>
-                        <th>Experience</th>
-                        <th>Fees</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var doctor in Model)
-                    {
-                        <tr>
-                            <td>@doctor.Id</td>
-                            <td>@(doctor.User?.FullName ?? "Unknown")</td>
-                            <td>@(doctor.Specialization?.Name ?? "Unknown")</td>
-                            <td>@doctor.ExperienceYears Years</td>
-                            <td>@doctor.Fees.ToString("C")</td>
-                            <td>
-                                <a asp-action="DoctorDetails" asp-route-id="@doctor.Id" class="btn btn-sm btn-info">Details</a>
-                                <form asp-action="ApproveDoctor" asp-route-id="@doctor.Id" method="post" style="display:inline;">
-                                    <button type="submit" class="btn btn-sm btn-success">Approve</button>
-                                </form>
-                                <form asp-action="RejectDoctor" asp-route-id="@doctor.Id" method="post" style="display:inline;">
-                                    <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure you want to reject this doctor?');">Reject</button>
-                                </form>
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
+    <main class="dashboard-content">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h1 class="h3 mb-1 fw-bold text-primary">Pending Doctors</h1>
+                <p class="text-muted small mb-0">Review and approve new healthcare provider registrations</p>
+            </div>
         </div>
-    }
+
+        @if (Model == null || !Model.Any())
+        {
+            <div class="empty-state-card border-0 shadow-sm py-5">
+                <i class="bi bi-hourglass-split empty-state-icon text-primary opacity-25"></i>
+                <h4 class="fw-bold text-dark">All Caught Up!</h4>
+                <p class="text-muted mb-0">There are no pending doctor applications to review right now.</p>
+            </div>
+        }
+        else
+        {
+            <div class="card border-0 shadow-sm overflow-hidden animate-fade-in">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0 tabibi-table">
+                        <thead>
+                            <tr>
+                                <th class="ps-4">Doctor</th>
+                                <th>Specialization</th>
+                                <th>Experience</th>
+                                <th>Consultation Fee</th>
+                                <th>License</th>
+                                <th class="pe-4 text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var doctor in Model)
+                            {
+                                <tr>
+                                    <td class="ps-4">
+                                        <div class="d-flex align-items-center gap-3">
+                                            <div class="avatar-initials">
+                                                @(doctor.User?.FullName?.Length > 0 ? doctor.User.FullName.Substring(0, 1) : "D")
+                                            </div>
+                                            <div>
+                                                <div class="fw-bold text-dark">Dr. @(doctor.User?.FullName ?? "Unknown")</div>
+                                                <div class="text-muted x-small">@doctor.User?.Email</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge badge-soft-primary px-3 py-1 rounded-pill small">@(doctor.Specialization?.Name ?? "General")</span>
+                                    </td>
+                                    <td class="small text-muted">@doctor.ExperienceYears Years</td>
+                                    <td><span class="fw-600 text-tabibi-primary">@doctor.Fees.ToString("N0")</span> <small class="text-muted">EGP</small></td>
+                                    <td>
+                                        @if (!string.IsNullOrEmpty(doctor.LicenseFile))
+                                        {
+                                            <a href="@doctor.LicenseFile" target="_blank" class="btn btn-sm btn-outline-info px-3 rounded-pill small">
+                                                <i class="bi bi-file-earmark-text me-1"></i> View
+                                            </a>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-danger small"><i class="bi bi-x-circle me-1"></i>Missing</span>
+                                        }
+                                    </td>
+                                    <td class="pe-4 text-end">
+                                        <div class="d-flex justify-content-end gap-2">
+                                            <a asp-action="DoctorDetails" asp-route-id="@doctor.Id" class="btn btn-sm btn-light px-3 rounded-pill small fw-bold">Details</a>
+                                            <form asp-action="ApproveDoctor" asp-route-id="@doctor.Id" method="post" class="d-inline">
+                                                <button type="submit" class="btn btn-sm btn-success px-3 rounded-pill shadow-sm small fw-bold">Approve</button>
+                                            </form>
+                                            <form asp-action="RejectDoctor" asp-route-id="@doctor.Id" method="post" class="d-inline" onsubmit="return confirm('Are you sure you want to reject this doctor?');">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger px-3 rounded-pill small border-0 fw-bold">Reject</button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+    </main>
 </div>

@@ -1,44 +1,85 @@
 @model Doctor_Reservation_System.Models.Specialization
 
 @{
-    ViewData["Title"] = "Edit Specialization";
+    ViewData["Title"] = "Modify Specialization";
 }
 
-<div class="container mt-4">
-    <h2>Edit Specialization</h2>
-    <hr />
+<div class="dashboard-wrapper tabibi-full-bleed">
+    <partial name="_DashboardSidebar" />
 
-    @if (Model == null)
-    {
-        <div class="alert alert-danger">Specialization not found.</div>
-        <a asp-action="Specializations" class="btn btn-secondary">Back to List</a>
-    }
-    else
-    {
-        <div class="row">
-            <div class="col-md-6">
-                <form asp-action="EditSpecialization" method="post">
-                    <input type="hidden" asp-for="Id" />
-
-                    <div class="mb-3">
-                        <label asp-for="Name" class="form-label"></label>
-                        <input asp-for="Name" class="form-control" />
-                        <span asp-validation-for="Name" class="text-danger"></span>
-                    </div>
-
-                    <div class="mb-3">
-                        <label asp-for="Image" class="form-label"></label>
-                        <input asp-for="Image" class="form-control" />
-                        <span asp-validation-for="Image" class="text-danger"></span>
-                        <small class="form-text text-muted">Provide an image URL.</small>
-                    </div>
-
-                    <button type="submit" class="btn btn-primary">Save Changes</button>
-                    <a asp-action="Specializations" class="btn btn-secondary">Cancel</a>
-                </form>
+    <main class="dashboard-content animate-fade-in">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-5">
+            <div>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb mb-2">
+                        <li class="breadcrumb-item small"><a asp-action="Dashboard" class="text-decoration-none">Admin</a></li>
+                        <li class="breadcrumb-item small"><a asp-action="Specializations" class="text-decoration-none">Specialties</a></li>
+                        <li class="breadcrumb-item small active" aria-current="page">Modify</li>
+                    </ol>
+                </nav>
+                <h1 class="h3 mb-1 fw-bold text-primary">Modify Medical Field</h1>
+                <p class="text-muted small mb-0">Update the parameters for the selected clinical categorization</p>
+            </div>
+            <div class="d-flex gap-2">
+                <a asp-action="Specializations" class="btn btn-tabibi-soft text-primary rounded-pill px-4 fw-bold">
+                    <i class="bi bi-arrow-left me-2"></i> All Specialties
+                </a>
             </div>
         </div>
-    }
+
+        <div class="row justify-content-center">
+            <div class="col-lg-6">
+                <div class="tabibi-card border-0 shadow-sm p-4 p-lg-5">
+                    <div class="text-center mb-5">
+                        <div class="avatar-lg bg-tabibi-soft text-primary rounded-circle d-flex align-items-center justify-content-center mx-auto mb-4 shadow-sm fs-3" style="width: 72px; height: 72px;">
+                            <i class="bi bi-pencil-square"></i>
+                        </div>
+                        <h5 class="fw-bold text-dark mb-1">Edit Specialization</h5>
+                        <p class="text-muted small">Update configuration for <span class="fw-bold text-primary">@Model.Name</span></p>
+                    </div>
+
+                    <form asp-action="EditSpecialization" method="post">
+                        <input type="hidden" asp-for="Id" />
+                        
+                        <div class="vstack gap-4 mb-5">
+                            <div class="form-group">
+                                <label asp-for="Name" class="form-label small fw-bold text-muted text-uppercase letter-spacing-1 mb-2">Display Name</label>
+                                <div class="input-group border rounded-3 overflow-hidden shadow-none focus-within-accent">
+                                    <span class="input-group-text bg-light border-0"><i class="bi bi-tag"></i></span>
+                                    <input asp-for="Name" class="form-control border-0 py-3" placeholder="Specialty Name" />
+                                </div>
+                                <span asp-validation-for="Name" class="text-danger x-small mt-1 fw-bold"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label asp-for="Image" class="form-label small fw-bold text-muted text-uppercase letter-spacing-1 mb-2">Visual Asset / Icon URL</label>
+                                <div class="input-group border rounded-3 overflow-hidden shadow-none focus-within-accent">
+                                    <span class="input-group-text bg-light border-0"><i class="bi bi-image"></i></span>
+                                    <input asp-for="Image" class="form-control border-0 py-3" placeholder="https://..." />
+                                </div>
+                                <span asp-validation-for="Image" class="text-danger x-small mt-1 fw-bold"></span>
+                                
+                                @if (!string.IsNullOrEmpty(Model.Image))
+                                {
+                                    <div class="mt-4 p-4 rounded-4 bg-light text-center border dashed">
+                                        <div class="small fw-bold text-muted text-uppercase letter-spacing-1 mb-3">Live Preview</div>
+                                        <img src="~/Specializations/@Model.Image" alt="Preview" class="img-fluid rounded-3 shadow-sm" style="max-height: 120px;" />
+                                    </div>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-3 pt-2">
+                            <button type="submit" class="btn btn-primary rounded-pill py-3 fw-bold shadow-sm">
+                                <i class="bi bi-check-lg me-2"></i> Save Configuration
+                            </button>
+                            <a asp-action="Specializations" class="btn btn-tabibi-soft text-primary rounded-pill py-2 fw-bold">Discard Changes</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
 </div>
 
 @section Scripts {

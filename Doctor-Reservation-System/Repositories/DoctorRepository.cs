@@ -58,10 +58,13 @@ namespace Doctor_Reservation_System.Repositories
             string? searchTerm)
         {
             var query = _context.Doctors
+                .Where(d => d.IsApproved)
                 .Include(d => d.User)
                 .Include(d => d.Specialization)
-                .Include(d => d.Clinic)
+                .Include(d => d.Clinic!)
                     .ThenInclude(c => c.City)
+                .Include(d => d.Clinic!)
+                    .ThenInclude(c => c.Area)
                 .AsQueryable();
 
             if (specializationId.HasValue)
@@ -86,9 +89,10 @@ namespace Doctor_Reservation_System.Repositories
 
             if (!string.IsNullOrWhiteSpace(searchTerm))
             {
+                var term = searchTerm;
                 query = query.Where(d =>
-                    d.User.FullName.Contains(searchTerm) ||
-                    d.Clinic.Name.Contains(searchTerm));
+                    (d.User != null && d.User.FullName != null && d.User.FullName.Contains(term)) ||
+                    (d.Clinic != null && d.Clinic.Name != null && d.Clinic.Name.Contains(term)));
             }
 
             return await query.ToListAsync();

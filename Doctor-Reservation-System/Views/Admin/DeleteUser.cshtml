@@ -1,47 +1,88 @@
 @model Doctor_Reservation_System.Models.ApplicationUser
 
 @{
-    ViewData["Title"] = "Delete User";
+    ViewData["Title"] = "Destructive Operation Warning";
 }
 
-<div class="container mt-4">
-    <h2>Delete User</h2>
-    
-    <div class="alert alert-danger" role="alert">
-        <h4 class="alert-heading">Are you sure you want to delete this user?</h4>
-        <p>This action cannot be undone. All data associated with this user will be permanently removed.</p>
-    </div>
+<div class="dashboard-wrapper tabibi-full-bleed">
+    <partial name="_DashboardSidebar" />
 
-    <div asp-validation-summary="ModelOnly" class="alert alert-warning" role="alert"></div>
-
-    <div class="card shadow-sm">
-        <div class="card-header bg-dark text-white">
-            User Information
+    <main class="dashboard-content animate-fade-in">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-5">
+            <div>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb mb-2">
+                        <li class="breadcrumb-item small"><a asp-action="Dashboard" class="text-decoration-none">Admin</a></li>
+                        <li class="breadcrumb-item small"><a asp-action="Users" class="text-decoration-none">Users</a></li>
+                        <li class="breadcrumb-item small active" aria-current="page">Delete</li>
+                    </ol>
+                </nav>
+                <h1 class="h3 mb-1 fw-bold text-danger">Permanent User Deletion</h1>
+                <p class="text-muted small mb-0">High-privilege operation requiring administrative confirmation</p>
+            </div>
+            <div class="d-flex gap-2">
+                <a asp-action="Users" class="btn btn-tabibi-soft text-primary rounded-pill px-4 fw-bold">
+                    <i class="bi bi-arrow-left me-2"></i> Safe Return
+                </a>
+            </div>
         </div>
-        <div class="card-body">
-            <dl class="row mb-0">
-                <dt class="col-sm-3">Email</dt>
-                <dd class="col-sm-9">@Model.Email</dd>
 
-                <dt class="col-sm-3">Full Name</dt>
-                <dd class="col-sm-9">@Model.FullName</dd>
+        <div class="row justify-content-center">
+            <div class="col-lg-7">
+                <div class="tabibi-card border-0 shadow-lg p-0 overflow-hidden">
+                    <div class="bg-danger p-5 text-center text-white border-bottom">
+                        <div class="bg-white bg-opacity-20 rounded-circle d-flex align-items-center justify-content-center mx-auto mb-4" style="width: 80px; height: 80px;">
+                            <i class="bi bi-exclamation-triangle fs-1"></i>
+                        </div>
+                        <h4 class="fw-bold mb-2">Critical Security Warning</h4>
+                        <p class="small opacity-75 mb-0">You are about to permanently purge an identity from the Tabibi ecosystem.</p>
+                    </div>
+                    
+                    <div class="p-4 p-lg-5">
+                        <div class="mb-5">
+                            <h6 class="fw-bold text-muted text-uppercase letter-spacing-1 small mb-4">Target Identity Profile</h6>
+                            <div class="row g-4 px-1">
+                                <div class="col-sm-6">
+                                    <div class="small fw-bold text-dark opacity-50 mb-1">Email Address</div>
+                                    <div class="fw-bold text-dark">@Model.Email</div>
+                                </div>
+                                <div class="col-sm-6">
+                                    <div class="small fw-bold text-dark opacity-50 mb-1">Full Legal Name</div>
+                                    <div class="fw-bold text-dark">@Model.FullName</div>
+                                </div>
+                                <div class="col-sm-6">
+                                    <div class="small fw-bold text-dark opacity-50 mb-1">Phone Reference</div>
+                                    <div class="fw-bold text-dark">@(string.IsNullOrEmpty(Model.PhoneNumber) ? "Not Provided" : Model.PhoneNumber)</div>
+                                </div>
+                                <div class="col-sm-6">
+                                    <div class="small fw-bold text-dark opacity-50 mb-1">Biological Gender</div>
+                                    <div class="fw-bold text-dark">@Model.Gender</div>
+                                </div>
+                            </div>
+                        </div>
 
-                <dt class="col-sm-3">Phone Number</dt>
-                <dd class="col-sm-9">@Model.PhoneNumber</dd>
+                        <div class="alert alert-warning border-0 rounded-4 p-4 d-flex gap-4 mb-5 shadow-sm">
+                            <i class="bi bi-shield-slash-fill fs-2 text-danger"></i>
+                            <div>
+                                <h6 class="fw-bold text-dark mb-1">Irreversible Operation</h6>
+                                <p class="small mb-0 opacity-75 lh-base">Deleting this user will also terminate their associated Patient or Doctor records, appointment history, and medical data. This operation cannot be reversed by system logs.</p>
+                            </div>
+                        </div>
 
-                <dt class="col-sm-3">Gender</dt>
-                <dd class="col-sm-9">@Model.Gender</dd>
-            </dl>
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger border-0 rounded-4 p-3 small mb-4"></div>
+
+                        <form asp-action="DeleteUser" method="post">
+                            <input type="hidden" asp-for="Id" />
+                            <div class="d-grid gap-3">
+                                <button type="submit" class="btn btn-danger rounded-pill py-3 fw-bold shadow-lg">
+                                    <i class="bi bi-trash-fill me-2"></i> Finalize Permanent Deletion
+                                </button>
+                                <a asp-action="Users" class="btn btn-tabibi-soft text-primary rounded-pill py-2 fw-bold">Cancel and Discard Request</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
         </div>
-    </div>
-
-    <div class="mt-4">
-        <form asp-action="DeleteUser" method="post">
-            <input type="hidden" asp-for="Id" />
-            <button type="submit" class="btn btn-danger">
-                <i class="bi bi-trash"></i> Confirm Delete
-            </button>
-            <a asp-action="Users" class="btn btn-secondary ms-2">Cancel</a>
-        </form>
-    </div>
+    </main>
 </div>

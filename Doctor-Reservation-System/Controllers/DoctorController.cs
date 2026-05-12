@@ -34,28 +34,53 @@ namespace Doctor_Reservation_System.Controllers
             _env = env;
         }
 
-        // Dashboard: View Appointments
-        public async Task<IActionResult> Dashboard()
+        public IActionResult Index() => RedirectToAction(nameof(Dashboard));
+
+        // ─── PENDING APPROVAL PAGE ────────────────────────────────────────────────
+        [AllowAnonymous]
+        public async Task<IActionResult> PendingApproval()
         {
             var user = await _userManager.GetUserAsync(User);
-            if (user == null) return NotFound("User not found");
+            if (user == null) return RedirectToAction("Login", "Account");
 
             var doctor = await _doctorRepo.GetDoctorByUserIdAsync(user.Id);
             if (doctor == null) return NotFound("Doctor profile not found");
 
+            // If already approved, redirect to dashboard
+            if (doctor.IsApproved)
+                return RedirectToAction(nameof(Dashboard));
+
+            return View(doctor);
+        }
+
+        // ─── HELPER: Check if doctor is approved ──────────────────────────────────
+        private async Task<Doctor?> GetApprovedDoctorAsync()
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null) return null;
+
+            var doctor = await _doctorRepo.GetDoctorByUserIdAsync(user.Id);
+            if (doctor == null || !doctor.IsApproved)
+                return null;
+
+            return doctor;
+        }
+
+        // Dashboard: View Appointments
+        public async Task<IActionResult> Dashboard()
+        {
+            var doctor = await GetApprovedDoctorAsync();
+            if (doctor == null) return RedirectToAction(nameof(PendingApproval));
+
             var appointments = await _appointmentRepo.GetAppointmentsByDoctorIdAsync(doctor.Id);
-            
             return View(appointments);
         }
 
         [HttpPost]
         public async Task<IActionResult> UpdateAppointmentStatus(int appointmentId, AppointmentStatus status)
         {
-            var user = await _userManager.GetUserAsync(User);
-            if (user == null) return Unauthorized();
-
-            var doctor = await _doctorRepo.GetDoctorByUserIdAsync(user.Id);
-            if (doctor == null) return Unauthorized();
+            var doctor = await GetApprovedDoctorAsync();
+            if (doctor == null) return RedirectToAction(nameof(PendingApproval));
 
             var appointment = await _appointmentRepo.GetByIdAsync(appointmentId);
             if (appointment == null || appointment.DoctorId != doctor.Id)
@@ -68,25 +93,20 @@ namespace Doctor_Reservation_System.Controllers
             await _appointmentRepo.SaveAsync();
 
             ViewBag.SuccessMessage = "Appointment status updated successfully.";
-            return await Dashboard();
+            return RedirectToAction(nameof(Dashboard));
         }
 
         // Profile Details
         public async Task<IActionResult> Profile()
         {
-            var user = await _userManager.GetUserAsync(User);
-            if (user == null) return NotFound("User not found");
-
-            var doctorList = await _doctorRepo.SearchDoctorsAsync(null, null, null,null,null);
-            var doctor = doctorList.FirstOrDefault(d => d.UserId == user.Id);
-            
-            if (doctor == null) return NotFound("Doctor profile not found");
+            var doctor = await GetApprovedDoctorAsync();
+            if (doctor == null) return RedirectToAction(nameof(PendingApproval));
 
             var viewModel = new DoctorProfileViewModel
             {
                 Id = doctor.Id,
-                FullName = doctor.User.FullName ?? doctor.User.UserName,
-                Email = doctor.User.Email,
+                FullName = doctor.User.FullName ?? doctor.User.UserName!,
+                Email = doctor.User.Email!,
                 Phone = doctor.User.PhoneNumber,
                 SpecializationName = doctor.Specialization?.Name,
                 ClinicName = doctor.Clinic?.Name,
@@ -105,11 +125,8 @@ namespace Doctor_Reservation_System.Controllers
         // Edit Profile (GET)
         public async Task<IActionResult> EditProfile()
         {
-            var user = await _userManager.GetUserAsync(User);
-            if (user == null) return NotFound("User not found");
-
-            var doctor = await _doctorRepo.GetDoctorByUserIdAsync(user.Id);
-            if (doctor == null) return NotFound("Doctor profile not found");
+            var doctor = await GetApprovedDoctorAsync();
+            if (doctor == null) return RedirectToAction(nameof(PendingApproval));
 
             var specializations = await _specializationRepo.GetAllAsync();
             var clinics = await _clinicRepo.GetAllAsync();
@@ -144,11 +161,8 @@ namespace Doctor_Reservation_System.Controllers
                 return View(model);
             }
 
-            var user = await _userManager.GetUserAsync(User);
-            if (user == null) return NotFound("User not found");
-
-            var doctor = await _doctorRepo.GetDoctorByUserIdAsync(user.Id);
-            if (doctor == null || doctor.Id != model.Id) return NotFound("Doctor profile not found");
+            var doctor = await GetApprovedDoctorAsync();
+            if (doctor == null || doctor.Id != model.Id) return RedirectToAction(nameof(PendingApproval));
 
             doctor.ExperienceYears = model.ExperienceYears;
             doctor.Fees = model.Fees;
@@ -159,7 +173,7 @@ namespace Doctor_Reservation_System.Controllers
             if (model.LicenseUpload != null && model.LicenseUpload.Length > 0)
             {
                 var uploadsFolder = Path.Combine(_env.WebRootPath, "uploads", "licenses");
-                Directory.CreateDirectory(uploadsFolder); // Ensure directory exists
+                Directory.CreateDirectory(uploadsFolder);
 
                 var uniqueFileName = Guid.NewGuid().ToString() + "_" + model.LicenseUpload.FileName;
                 var filePath = Path.Combine(uploadsFolder, uniqueFileName);

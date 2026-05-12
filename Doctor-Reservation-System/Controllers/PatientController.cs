@@ -1,13 +1,14 @@
 using Doctor_Reservation_System.Models;
 using Doctor_Reservation_System.Repositories;
 using Doctor_Reservation_System.ViewModels.Patient;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 
-
 namespace Doctor_Reservation_System.Controllers
 {
+    [Authorize(Roles = "Patient")]
     public class PatientController : Controller
     {
         private readonly IPatientRepository _patientRepo;
@@ -33,6 +34,8 @@ namespace Doctor_Reservation_System.Controllers
             _doctorRepo = doctorRepo;
             _userManager = userManager;
         }
+        public IActionResult Index() => RedirectToAction(nameof(Profile));
+
         public async Task<IActionResult> Profile()
         {
             var user = await _userManager.GetUserAsync(User);
@@ -215,6 +218,14 @@ namespace Doctor_Reservation_System.Controllers
             if (appointment == null || appointment.Status != AppointmentStatus.Completed)
                 return RedirectToAction("PatientAllAppointments", "PatientAppointments");
 
+            // Ensure the appointment date has actually passed before allowing review
+            var appointmentEndDateTime = appointment.AppointmentDate.Date.Add(appointment.EndTime);
+            if (appointmentEndDateTime > DateTime.Now)
+            {
+                TempData["Error"] = "You can only review appointments after they have been completed and the appointment time has passed.";
+                return RedirectToAction("PatientAllAppointments", "PatientAppointments");
+            }
+
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             var patients = await _patientRepo.GetAllAsync();
             var patient = patients.FirstOrDefault(p => p.UserId == userId);
@@ -222,9 +233,20 @@ namespace Doctor_Reservation_System.Controllers
             if (patient == null)
                 return RedirectToAction("PatientAllAppointments", "PatientAppointments");
 
+            // Verify this patient owns this appointment
+            if (appointment.PatientId != patient.Id)
+            {
+                TempData["Error"] = "You can only review your own appointments.";
+                return RedirectToAction("PatientAllAppointments", "PatientAppointments");
+            }
+
             var alreadyReviewed = await _reviewRepo.HasPatientReviewedDoctorAsync(patient.Id, appointment.DoctorId);
             if (alreadyReviewed)
+            {
+                TempData["Error"] = "You have already reviewed this doctor.";
                 return RedirectToAction("PatientAllAppointments", "PatientAppointments");
+            }
+
             var vm = new AddReviewViewModel
             {
                 DoctorId = appointment.DoctorId,  

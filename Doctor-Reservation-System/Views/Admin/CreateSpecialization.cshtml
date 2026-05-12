@@ -1,34 +1,78 @@
 @model Doctor_Reservation_System.Models.Specialization
 
 @{
-    ViewData["Title"] = "Create Specialization";
+    ViewData["Title"] = "New Specialization";
 }
 
-<div class="container mt-4">
-    <h2>Create Specialization</h2>
-    <hr />
+<div class="dashboard-wrapper tabibi-full-bleed">
+    <partial name="_DashboardSidebar" />
 
-    <div class="row">
-        <div class="col-md-6">
-            <form asp-action="CreateSpecialization" method="post">
-                <div class="mb-3">
-                    <label asp-for="Name" class="form-label"></label>
-                    <input asp-for="Name" class="form-control" />
-                    <span asp-validation-for="Name" class="text-danger"></span>
-                </div>
-
-                <div class="mb-3">
-                    <label asp-for="Image" class="form-label"></label>
-                    <input asp-for="Image" class="form-control" />
-                    <span asp-validation-for="Image" class="text-danger"></span>
-                    <small class="form-text text-muted">Provide an image URL.</small>
-                </div>
-
-                <button type="submit" class="btn btn-primary">Create</button>
-                <a asp-action="Specializations" class="btn btn-secondary">Cancel</a>
-            </form>
+    <main class="dashboard-content animate-fade-in">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-5">
+            <div>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb mb-2">
+                        <li class="breadcrumb-item small"><a asp-action="Dashboard" class="text-decoration-none">Admin</a></li>
+                        <li class="breadcrumb-item small"><a asp-action="Specializations" class="text-decoration-none">Specialties</a></li>
+                        <li class="breadcrumb-item small active" aria-current="page">New</li>
+                    </ol>
+                </nav>
+                <h1 class="h3 mb-1 fw-bold text-primary">Add Medical Field</h1>
+                <p class="text-muted small mb-0">Expand the system's medical specializations and provider categories</p>
+            </div>
+            <div class="d-flex gap-2">
+                <a asp-action="Specializations" class="btn btn-tabibi-soft text-primary rounded-pill px-4 fw-bold">
+                    <i class="bi bi-arrow-left me-2"></i> All Specialties
+                </a>
+            </div>
         </div>
-    </div>
+
+        <div class="row justify-content-center">
+            <div class="col-lg-6">
+                <div class="tabibi-card border-0 shadow-sm p-4 p-lg-5">
+                    <div class="text-center mb-5">
+                        <div class="avatar-lg bg-tabibi-soft text-primary rounded-circle d-flex align-items-center justify-content-center mx-auto mb-4 shadow-sm fs-3" style="width: 72px; height: 72px;">
+                            <i class="bi bi-patch-plus"></i>
+                        </div>
+                        <h5 class="fw-bold text-dark mb-1">New Specialization</h5>
+                        <p class="text-muted small">Configure the details for a new clinical category</p>
+                    </div>
+
+                    <form asp-action="CreateSpecialization" method="post">
+                        <div class="vstack gap-4 mb-5">
+                            <div class="form-group">
+                                <label asp-for="Name" class="form-label small fw-bold text-muted text-uppercase letter-spacing-1 mb-2">Specialization Name</label>
+                                <div class="input-group border rounded-3 overflow-hidden shadow-none focus-within-accent">
+                                    <span class="input-group-text bg-light border-0"><i class="bi bi-tag"></i></span>
+                                    <input asp-for="Name" class="form-control border-0 py-3" placeholder="e.g. Cardiology" />
+                                </div>
+                                <span asp-validation-for="Name" class="text-danger x-small mt-1 fw-bold"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label asp-for="Image" class="form-label small fw-bold text-muted text-uppercase letter-spacing-1 mb-2">Icon / Image URL</label>
+                                <div class="input-group border rounded-3 overflow-hidden shadow-none focus-within-accent">
+                                    <span class="input-group-text bg-light border-0"><i class="bi bi-image"></i></span>
+                                    <input asp-for="Image" class="form-control border-0 py-3" placeholder="https://..." />
+                                </div>
+                                <span asp-validation-for="Image" class="text-danger x-small mt-1 fw-bold"></span>
+                                <div class="alert alert-secondary border-0 rounded-4 p-3 mt-3 mb-0 small">
+                                    <i class="bi bi-info-circle me-2"></i> Use high-resolution medical iconography for the best dashboard experience.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-3 pt-2">
+                            <button type="submit" class="btn btn-primary rounded-pill py-3 fw-bold shadow-sm">
+                                <i class="bi bi-cloud-arrow-up me-2"></i> Deploy Specialization
+                            </button>
+                            <a asp-action="Specializations" class="btn btn-tabibi-soft text-primary rounded-pill py-2 fw-bold">Cancel Operation</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
 </div>
 
 @section Scripts {

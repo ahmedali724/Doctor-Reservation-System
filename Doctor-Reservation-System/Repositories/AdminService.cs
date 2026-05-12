@@ -162,7 +162,7 @@ namespace Doctor_Reservation_System.Repositories
         // ===== Specializations =====
 
         public async Task<List<Specialization>> GetSpecializations()
-            => await _specRepo.GetAllAsync();
+            => await _context.Specializations.Include(s => s.Doctors).ToListAsync();
 
         public async Task AddSpecialization(Specialization spec)
         {

@@ -1,82 +1,133 @@
 @model Doctor_Reservation_System.ViewModels.DoctorEditProfileViewModel
 @{
-    ViewData["Title"] = "Edit Profile";
+    ViewData["Title"] = "Edit Professional Profile";
 }
 
-<div class="container mt-4">
-    <div class="row justify-content-center">
-        <div class="col-md-8">
-            <div class="card shadow-sm border-0">
-                <div class="card-header bg-primary text-white">
-                    <h4 class="mb-0">Edit Profile</h4>
-                </div>
-                <div class="card-body">
-                    <form asp-action="EditProfile" method="post" enctype="multipart/form-data">
-                        <input type="hidden" asp-for="Id" />
-                        <input type="hidden" asp-for="ExistingLicenseFile" />
+<div class="dashboard-wrapper tabibi-full-bleed">
+    <partial name="_DashboardSidebar" />
 
-                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+    <main class="dashboard-content">
+        <div class="mb-4">
+            <h1 class="h3 mb-1 fw-bold text-primary">Edit Professional Profile</h1>
+            <p class="text-muted small mb-0">Manage your clinical details and professional profile</p>
+        </div>
 
-                        <div class="row mb-3">
-                            <div class="col-md-6">
-                                <label asp-for="SpecializationId" class="form-label fw-bold"></label>
-                                <select asp-for="SpecializationId" class="form-select" asp-items="Model.Specializations">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4 p-lg-5">
+                <form asp-action="EditProfile" method="post" enctype="multipart/form-data">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="Id" />
+                    <input type="hidden" asp-for="ExistingLicenseFile" />
+
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger border-0 shadow-sm mb-4"></div>
+
+                    <div class="row g-4">
+                        <!-- Section: Clinical -->
+                        <div class="col-12 mb-2">
+                            <h5 class="fw-bold text-dark border-bottom pb-2">
+                                <i class="bi bi-hospital me-2 text-primary"></i> Clinical Information
+                            </h5>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-floating mb-3">
+                                <select asp-for="SpecializationId" class="form-select bg-light border-0" asp-items="Model.Specializations">
                                     <option value="">-- Select Specialization --</option>
                                 </select>
-                                <span asp-validation-for="SpecializationId" class="text-danger"></span>
+                                <label asp-for="SpecializationId"></label>
+                                <span asp-validation-for="SpecializationId" class="text-danger x-small"></span>
                             </div>
-                            <div class="col-md-6">
-                                <label asp-for="ClinicId" class="form-label fw-bold"></label>
-                                <select asp-for="ClinicId" class="form-select" asp-items="Model.Clinics">
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-floating mb-3">
+                                <select asp-for="ClinicId" class="form-select bg-light border-0" asp-items="Model.Clinics">
                                     <option value="">-- Select Clinic --</option>
                                 </select>
-                                <span asp-validation-for="ClinicId" class="text-danger"></span>
+                                <label asp-for="ClinicId"></label>
+                                <span asp-validation-for="ClinicId" class="text-danger x-small"></span>
                             </div>
                         </div>
 
-                        <div class="row mb-3">
-                            <div class="col-md-6">
-                                <label asp-for="ExperienceYears" class="form-label fw-bold"></label>
-                                <input asp-for="ExperienceYears" class="form-control" />
-                                <span asp-validation-for="ExperienceYears" class="text-danger"></span>
+                        <!-- Section: Professional -->
+                        <div class="col-12 mt-4 mb-2">
+                            <h5 class="fw-bold text-dark border-bottom pb-2">
+                                <i class="bi bi-award me-2 text-primary"></i> Professional Details
+                            </h5>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-floating mb-3">
+                                <input asp-for="ExperienceYears" class="form-control bg-light border-0" placeholder="Years of Experience" />
+                                <label asp-for="ExperienceYears"></label>
+                                <span asp-validation-for="ExperienceYears" class="text-danger x-small"></span>
                             </div>
-                            <div class="col-md-6">
-                                <label asp-for="Fees" class="form-label fw-bold"></label>
-                                <div class="input-group">
-                                    <span class="input-group-text">$</span>
-                                    <input asp-for="Fees" class="form-control" type="number" step="0.01" />
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="input-group mb-3" style="height: 58px;">
+                                <span class="input-group-text bg-light border-0"><i class="bi bi-currency-dollar"></i></span>
+                                <div class="form-floating flex-grow-1">
+                                    <input asp-for="Fees" class="form-control bg-light border-0" type="number" step="0.01" placeholder="Consultation Fees" />
+                                    <label asp-for="Fees"></label>
                                 </div>
-                                <span asp-validation-for="Fees" class="text-danger"></span>
+                            </div>
+                            <span asp-validation-for="Fees" class="text-danger x-small"></span>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="form-floating mb-3">
+                                <textarea asp-for="About" class="form-control bg-light border-0" style="height: 120px" placeholder="Tell patients about yourself"></textarea>
+                                <label asp-for="About"></label>
+                                <span asp-validation-for="About" class="text-danger x-small"></span>
                             </div>
                         </div>
 
-                        <div class="mb-3">
-                            <label asp-for="About" class="form-label fw-bold"></label>
-                            <textarea asp-for="About" class="form-control" rows="4"></textarea>
-                            <span asp-validation-for="About" class="text-danger"></span>
+                        <!-- Section: Verification -->
+                        <div class="col-12 mt-4 mb-2">
+                            <h5 class="fw-bold text-dark border-bottom pb-2">
+                                <i class="bi bi-file-earmark-check me-2 text-primary"></i> Verification & License
+                            </h5>
                         </div>
 
-                        <div class="mb-4">
-                            <label asp-for="LicenseUpload" class="form-label fw-bold"></label>
-                            <input asp-for="LicenseUpload" class="form-control" type="file" />
-                            <span asp-validation-for="LicenseUpload" class="text-danger"></span>
-                            @if (!string.IsNullOrEmpty(Model.ExistingLicenseFile))
-                            {
-                                <small class="text-muted d-block mt-1">Current File: <a href="@Model.ExistingLicenseFile" target="_blank">View existing license</a></small>
-                            }
+                        <div class="col-12">
+                            <div class="p-4 bg-tabibi-soft rounded-4 border border-primary border-opacity-10">
+                                <div class="row align-items-center">
+                                    <div class="col-md-8">
+                                        <label asp-for="LicenseUpload" class="form-label fw-bold"></label>
+                                        <p class="text-muted small mb-3">Please upload your valid medical license. Supported formats: JPG, PNG, PDF.</p>
+                                        <input asp-for="LicenseUpload" class="form-control" type="file" />
+                                        <span asp-validation-for="LicenseUpload" class="text-danger x-small"></span>
+                                    </div>
+                                    <div class="col-md-4 mt-3 mt-md-0 text-md-end">
+                                        @if (!string.IsNullOrEmpty(Model.ExistingLicenseFile))
+                                        {
+                                            <a href="@Model.ExistingLicenseFile" target="_blank" class="btn btn-white btn-sm border shadow-sm">
+                                                <i class="bi bi-eye me-1"></i> View Current License
+                                            </a>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
                         </div>
 
-                        <div class="d-flex justify-content-end gap-2">
-                            <a asp-action="Profile" class="btn btn-secondary">Cancel</a>
-                            <button type="submit" class="btn btn-primary">Save Changes</button>
+                        <div class="col-12 mt-4">
+                            <div class="d-flex flex-wrap gap-3">
+                                <button type="submit" class="btn btn-primary px-5 rounded-pill shadow-sm">
+                                    <i class="bi bi-check-lg me-2"></i> Save Changes
+                                </button>
+                                <a asp-action="Profile" class="btn btn-white px-5 rounded-pill border">
+                                    Cancel
+                                </a>
+                            </div>
                         </div>
-                    </form>
-                </div>
+                    </div>
+                </form>
             </div>
         </div>
-    </div>
+    </main>
 </div>
 
 @section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
 }

@@ -5,8 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Doctor_Reservation_System.Controllers
 {
-    //[Area("Admin")]
-    //[Authorize(Roles = "Admin")]
+    [Authorize(Roles = "Admin")]
     public class AdminController : Controller
     {
         private readonly IAdminService _adminService;
@@ -19,6 +18,8 @@ namespace Doctor_Reservation_System.Controllers
         }
 
         // ================= DASHBOARD =================
+        public IActionResult Index() => RedirectToAction(nameof(Dashboard));
+
         public async Task<IActionResult> Dashboard()
         {
             var model = await _adminService.GetDashboardData();
@@ -51,12 +52,16 @@ namespace Doctor_Reservation_System.Controllers
             return View(doctor);
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> ApproveDoctor(int id)
         {
             await _adminService.ApproveDoctor(id);
             return RedirectToAction("PendingDoctors");
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> RejectDoctor(int id)
         {
             await _adminService.RejectDoctor(id);

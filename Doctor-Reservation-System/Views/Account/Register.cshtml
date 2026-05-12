@@ -1,75 +1,57 @@
-﻿@model Doctor_Reservation_System.ViewModels.Account.RegisterViewModel
-
 @{
-    ViewData["Title"] = "Register";
+    ViewData["Title"] = "Create Account";
 }
 
-<h2>Register</h2>
+<div class="auth-container py-5">
+    <div class="auth-card" style="max-width: 520px;">
+        <div class="auth-header">
+            <a asp-controller="Home" asp-action="Index">
+                <img src="~/Logo2.png" alt="Tabibi" class="auth-logo" style="height: 48px; width: auto;" />
+            </a>
+            <h1>Join Tabibi</h1>
+            <p><strong>Your Health, Our Priority.</strong> Choose how you'd like to join our platform.</p>
+        </div>
 
-<form asp-action="Register" method="post">
+        <div class="row g-4 mt-1">
+            <div class="col-12">
+                <a asp-action="RegisterPatient" class="text-decoration-none">
+                    <div class="card border-2 border-primary-subtle rounded-4 p-4 h-100 hover-shadow transition-all">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="bg-primary bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
+                                 style="width: 56px; height: 56px;">
+                                <i class="bi bi-person-heart fs-4 text-primary"></i>
+                            </div>
+                            <div>
+                                <h5 class="fw-bold text-dark mb-1">I'm a Patient</h5>
+                                <p class="text-muted small mb-0">Book appointments, manage your health records, and connect with top doctors.</p>
+                            </div>
+                            <i class="bi bi-chevron-right text-muted ms-auto"></i>
+                        </div>
+                    </div>
+                </a>
+            </div>
 
-    <div>
-        <label>Full Name</label>
-        <input asp-for="FullName" class="form-control" />
-        <span asp-validation-for="FullName" class="text-danger"></span>
+            <div class="col-12">
+                <a asp-action="RegisterDoctor" class="text-decoration-none">
+                    <div class="card border-2 border-success-subtle rounded-4 p-4 h-100 hover-shadow transition-all">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="bg-success bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
+                                 style="width: 56px; height: 56px;">
+                                <i class="bi bi-hospital fs-4 text-success"></i>
+                            </div>
+                            <div>
+                                <h5 class="fw-bold text-dark mb-1">I'm a Doctor</h5>
+                                <p class="text-muted small mb-0">Join our verified network of healthcare professionals and manage your practice online.</p>
+                            </div>
+                            <i class="bi bi-chevron-right text-muted ms-auto"></i>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <div class="text-center mt-4">
+            <p class="small text-muted mb-0">Already have an account? <a asp-action="Login" class="fw-semibold text-decoration-none">Log in here</a></p>
+        </div>
     </div>
-
-    <div>
-        <label>Email</label>
-        <input asp-for="Email" class="form-control" />
-        <span asp-validation-for="Email" class="text-danger"></span>
-    </div>
-
-    <div>
-        <label>Password</label>
-        <input asp-for="Password" type="password" class="form-control" />
-        <span asp-validation-for="Password" class="text-danger"></span>
-    </div>
-
-    <div>
-        <label>Confirm Password</label>
-        <input asp-for="ConfirmPassword" type="password" class="form-control" />
-        <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
-    </div>
-
-    <div>
-        <select asp-for="Gender"
-                asp-items="Html.GetEnumSelectList<Gender>()"
-                class="form-control">
-            <option value="">Select Gender</option>
-        </select>
-    </div>
-
-    <div>
-        <label>Birth Date</label>
-        <input asp-for="BirthDate" type="date" class="form-control" />
-    </div>
-
-    <div>
-        <label>Address</label>
-        <input asp-for="Address" class="form-control" />
-    </div>
-
-    <div>
-        <label>Role</label>
-        <select asp-for="Role" class="form-control">
-            <option value="">Select Role</option>
-            <option value="Admin">Admin</option>
-            <option value="Doctor">Doctor</option>
-            <option value="Patient">Patient</option>
-        </select>
-    </div>
-
-    <br />
-
-    <button type="submit" class="btn btn-primary">
-        Register
-    </button>
-
-</form>
-
-@section Scripts {
-    @{
-        await Html.RenderPartialAsync("_ValidationScriptsPartial");
-    }
-}
+</div>

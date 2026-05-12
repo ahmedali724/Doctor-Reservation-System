@@ -1,87 +1,201 @@
 @model IEnumerable<Doctor_Reservation_System.Models.Appointment>
 @{
-    ViewData["Title"] = "Doctor Dashboard";
+    ViewData["Title"] = "Medical Practitioner Dashboard";
+    var totalAppts = Model?.Count() ?? 0;
+    var pendingAppts = Model?.Count(a => a.Status == Doctor_Reservation_System.Models.AppointmentStatus.Pending) ?? 0;
+    var todayAppts = Model?.Count(a => a.AppointmentDate.Date == DateTime.Today) ?? 0;
+    var confirmedAppts = Model?.Count(a => a.Status == Doctor_Reservation_System.Models.AppointmentStatus.Confirmed) ?? 0;
 }
 
-<div class="container mt-4">
-    <h2 class="mb-4">Doctor Dashboard - Appointments</h2>
+<div class="dashboard-wrapper tabibi-full-bleed">
+    <partial name="_DashboardSidebar" />
 
-    @if (ViewBag.SuccessMessage != null)
-    {
-        <div class="alert alert-success alert-dismissible fade show" role="alert">
-            @ViewBag.SuccessMessage
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    <main class="dashboard-content animate-fade-in">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-5">
+            <div>
+                <h1 class="h3 mb-1 fw-bold text-primary">Doctor Dashboard</h1>
+                <p class="text-muted small mb-0">Overview of your medical practice and upcoming patient visits</p>
+            </div>
+            <div class="d-flex gap-2">
+                <a asp-controller="Schedule" asp-action="Index" class="btn btn-primary rounded-pill px-4 shadow-sm fw-bold">
+                    <i class="bi bi-clock-history me-2"></i> Manage Schedule
+                </a>
+            </div>
         </div>
-    }
 
-    @if (ViewBag.ErrorMessage != null)
-    {
-        <div class="alert alert-danger alert-dismissible fade show" role="alert">
-            @ViewBag.ErrorMessage
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
-    }
+        @if (ViewBag.SuccessMessage != null)
+        {
+            <div class="alert badge-soft-success border-0 rounded-4 p-3 mb-5 animate-fade-up d-flex align-items-center">
+                <i class="bi bi-check-circle-fill fs-5 me-3 text-success"></i>
+                <div class="small fw-600 text-success">@ViewBag.SuccessMessage</div>
+                <button type="button" class="btn-close ms-auto shadow-none" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
 
-    <div class="card shadow-sm">
-        <div class="card-body">
-            @if (Model != null && Model.Any())
-            {
-                <div class="table-responsive">
-                    <table class="table table-hover align-middle">
-                        <thead class="table-light">
-                            <tr>
-                                <th>Patient Name</th>
-                                <th>Date</th>
-                                <th>Time</th>
-                                <th>Status</th>
-                                <th>Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach (var appt in Model)
-                            {
-                                <tr>
-                                    <td>@(appt.Patient?.User?.FullName ?? "Unknown Patient")</td>
-                                    <td>@appt.AppointmentDate.ToString("dd MMM yyyy")</td>
-                                    <td>@appt.StartTime.ToString(@"hh\:mm") - @appt.EndTime.ToString(@"hh\:mm")</td>
-                                    <td>
-                                        <span class="badge @(appt.Status == Doctor_Reservation_System.Models.AppointmentStatus.Pending ? "bg-warning" : 
-                                                            appt.Status == Doctor_Reservation_System.Models.AppointmentStatus.Confirmed ? "bg-primary" :
-                                                            appt.Status == Doctor_Reservation_System.Models.AppointmentStatus.Completed ? "bg-success" : "bg-danger")">
-                                            @appt.Status.ToString()
-                                        </span>
-                                    </td>
-                                    <td>
-                                        <div class="dropdown">
-                                            <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" id="statusDropdown-@appt.Id" data-bs-toggle="dropdown" aria-expanded="false">
-                                                Update Status
-                                            </button>
-                                            <ul class="dropdown-menu" aria-labelledby="statusDropdown-@appt.Id">
-                                                @foreach (var status in Enum.GetValues(typeof(Doctor_Reservation_System.Models.AppointmentStatus)).Cast<Doctor_Reservation_System.Models.AppointmentStatus>())
-                                                {
-                                                    <li>
-                                                        <form asp-action="UpdateAppointmentStatus" method="post" style="display:inline;">
-                                                            <input type="hidden" name="appointmentId" value="@appt.Id" />
-                                                            <input type="hidden" name="status" value="@status" />
-                                                            <button type="submit" class="dropdown-item @(appt.Status == status ? "active" : "")">
-                                                                @status.ToString()
-                                                            </button>
-                                                        </form>
-                                                    </li>
-                                                }
-                                            </ul>
-                                        </div>
-                                    </td>
-                                </tr>
-                            }
-                        </tbody>
-                    </table>
+        <!-- Medical Practice Statistics -->
+        <div class="row g-4 mb-5">
+            <div class="col-md-3">
+                <div class="tabibi-card border-0 p-4 h-100 d-flex align-items-center gap-3">
+                    <div class="bg-tabibi-soft text-primary rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 shadow-sm" style="width: 56px; height: 56px;">
+                        <i class="bi bi-journal-medical fs-4"></i>
+                    </div>
+                    <div>
+                        <div class="h3 fw-bold text-dark mb-0">@totalAppts</div>
+                        <div class="small fw-bold text-muted text-uppercase letter-spacing-1">Total Care</div>
+                    </div>
                 </div>
-            }
-            else
-            {
-                <p class="text-muted mb-0">No appointments found.</p>
-            }
+            </div>
+            <div class="col-md-3">
+                <div class="tabibi-card border-0 p-4 h-100 d-flex align-items-center gap-3">
+                    <div class="bg-tabibi-soft text-warning rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 shadow-sm" style="width: 56px; height: 56px;">
+                        <i class="bi bi-hourglass-split fs-4"></i>
+                    </div>
+                    <div>
+                        <div class="h3 fw-bold text-dark mb-0">@pendingAppts</div>
+                        <div class="small fw-bold text-muted text-uppercase letter-spacing-1">Pending</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="tabibi-card border-0 p-4 h-100 d-flex align-items-center gap-3">
+                    <div class="bg-tabibi-soft text-accent rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 shadow-sm" style="width: 56px; height: 56px;">
+                        <i class="bi bi-calendar-check fs-4"></i>
+                    </div>
+                    <div>
+                        <div class="h3 fw-bold text-dark mb-0">@todayAppts</div>
+                        <div class="small fw-bold text-muted text-uppercase letter-spacing-1">Today</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="tabibi-card border-0 p-4 h-100 d-flex align-items-center gap-3">
+                    <div class="bg-tabibi-soft text-success rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 shadow-sm" style="width: 56px; height: 56px;">
+                        <i class="bi bi-patch-check fs-4"></i>
+                    </div>
+                    <div>
+                        <div class="h3 fw-bold text-dark mb-0">@confirmedAppts</div>
+                        <div class="small fw-bold text-muted text-uppercase letter-spacing-1">Confirmed</div>
+                    </div>
+                </div>
+            </div>
         </div>
-    </div>
+
+        <div class="row g-5">
+            <div class="col-lg-9">
+                <div class="mb-4 d-flex align-items-center justify-content-between">
+                    <h5 class="fw-bold text-primary mb-0">Appointment Requests</h5>
+                    <a asp-controller="DoctorAppointments" asp-action="DoctorAllAppointments" class="small fw-bold text-accent text-decoration-none">View All <i class="bi bi-chevron-right ms-1"></i></a>
+                </div>
+
+                <div class="tabibi-table-container animate-fade-up">
+                    @if (Model != null && Model.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0 tabibi-table">
+                                <thead>
+                                    <tr>
+                                        <th class="ps-4">Patient Information</th>
+                                        <th>Date & Duration</th>
+                                        <th class="text-center">Status</th>
+                                        <th class="pe-4 text-end">Management</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var appt in Model.OrderByDescending(a => a.AppointmentDate).Take(10))
+                                    {
+                                        <tr>
+                                            <td class="ps-4 py-4">
+                                                <div class="d-flex align-items-center gap-3">
+                                                    <div class="bg-tabibi-soft text-primary rounded-circle d-flex align-items-center justify-content-center fw-bold" style="width: 40px; height: 40px;">
+                                                        @(appt.Patient?.User?.FullName?.Length > 0 ? appt.Patient.User.FullName.Substring(0, 1) : "U")
+                                                    </div>
+                                                    <div>
+                                                        <div class="fw-bold text-dark mb-0">@(appt.Patient?.User?.FullName ?? "Unknown Patient")</div>
+                                                        <div class="text-muted x-small text-uppercase fw-bold opacity-75">Ref: #@(appt.Id.ToString().Length > 8 ? appt.Id.ToString().Substring(0, 8) : appt.Id.ToString())</div>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div class="fw-bold text-dark">@appt.AppointmentDate.ToString("dd MMM, yyyy")</div>
+                                                <div class="small text-muted d-flex align-items-center gap-1">
+                                                    <i class="bi bi-clock-fill text-accent opacity-50"></i> 
+                                                    @appt.StartTime.ToString(@"hh\:mm") - @appt.EndTime.ToString(@"hh\:mm")
+                                                </div>
+                                            </td>
+                                            <td class="text-center">
+                                                @{
+                                                    var (bg, text) = appt.Status switch {
+                                                        Doctor_Reservation_System.Models.AppointmentStatus.Pending => ("badge-soft-warning", "text-warning"),
+                                                        Doctor_Reservation_System.Models.AppointmentStatus.Confirmed => ("badge-soft-primary", "text-primary"),
+                                                        Doctor_Reservation_System.Models.AppointmentStatus.Completed => ("badge-soft-success", "text-success"),
+                                                        _ => ("badge-soft-danger", "text-danger")
+                                                    };
+                                                }
+                                                <span class="badge @bg @text px-3 rounded-pill small fw-bold">@appt.Status</span>
+                                            </td>
+                                            <td class="pe-4 text-end">
+                                                <div class="dropdown">
+                                                    <button class="btn btn-white btn-sm rounded-pill border fw-bold text-muted small px-3 dropdown-toggle shadow-none" type="button" data-bs-toggle="dropdown">
+                                                        Actions
+                                                    </button>
+                                                    <ul class="dropdown-menu dropdown-menu-end border-0 shadow-lg mt-2 animate-fade-in">
+                                                        <li class="px-3 py-2 small text-muted text-uppercase fw-bold letter-spacing-1" style="font-size: 0.7rem;">Set New Status</li>
+                                                        @foreach (var status in Enum.GetValues(typeof(Doctor_Reservation_System.Models.AppointmentStatus)).Cast<Doctor_Reservation_System.Models.AppointmentStatus>())
+                                                        {
+                                                            <li>
+                                                                <form asp-action="UpdateAppointmentStatus" method="post">
+                                                                    <input type="hidden" name="appointmentId" value="@appt.Id" />
+                                                                    <input type="hidden" name="status" value="@status" />
+                                                                    <button type="submit" class="dropdown-item py-2 px-3 d-flex justify-content-between align-items-center @(appt.Status == status ? "active bg-tabibi-soft text-primary fw-bold" : "small")">
+                                                                        @status
+                                                                        @if (appt.Status == status) { <i class="bi bi-check2"></i> }
+                                                                    </button>
+                                                                </form>
+                                                            </li>
+                                                        }
+                                                    </ul>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center py-5">
+                            <div class="bg-tabibi-soft text-primary rounded-circle d-flex align-items-center justify-content-center mx-auto mb-4" style="width: 80px; height: 80px;">
+                                <i class="bi bi-calendar-x fs-1"></i>
+                            </div>
+                            <h5 class="fw-bold text-dark">No upcoming appointments</h5>
+                            <p class="text-muted small">When patients book your slots, they will appear here for your review.</p>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="col-lg-3">
+                <div class="sticky-top" style="top: 6rem;">
+                    <h5 class="fw-bold text-primary mb-4">Practice Shortcuts</h5>
+                    <div class="vstack gap-3">
+                        <a asp-controller="Doctor" asp-action="Profile" class="tabibi-card p-3 text-decoration-none d-flex align-items-center gap-3 border-0 shadow-sm shadow-sm-hover transition-all">
+                            <div class="bg-tabibi-soft text-primary p-2 rounded-3"><i class="bi bi-person-circle"></i></div>
+                            <span class="small fw-bold text-dark">My Bio & Fees</span>
+                        </a>
+                        <a asp-controller="DoctorAppointments" asp-action="DoctorAllAppointments" class="tabibi-card p-3 text-decoration-none d-flex align-items-center gap-3 border-0 shadow-sm shadow-sm-hover transition-all">
+                            <div class="bg-tabibi-soft text-accent p-2 rounded-3"><i class="bi bi-calendar3"></i></div>
+                            <span class="small fw-bold text-dark">Patient List</span>
+                        </a>
+                        
+                        <div class="tabibi-card border-0 shadow-lg bg-primary text-white p-4 mt-3">
+                            <h6 class="fw-bold mb-3">Schedule Insights</h6>
+                            <p class="x-small opacity-75 mb-4 lh-base">You have @confirmedAppts confirmed visits today. Ensure your availability is up to date for better patient trust.</p>
+                            <a asp-controller="Schedule" asp-action="Index" class="btn btn-tabibi-accent w-100 rounded-pill btn-sm fw-bold">Update Calendar</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
 </div>

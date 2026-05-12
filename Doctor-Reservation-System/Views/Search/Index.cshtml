@@ -1,180 +1,171 @@
 @model Doctor_Reservation_System.ViewModels.DoctorSearch.DoctorSearchViewModel
-
 @{
-    ViewData["Title"] = "Search Doctors";
+    ViewData["Title"] = "Search Trusted Specialists";
 }
 
-<div class="container mt-5">
-
-    <h2 class="text-center mb-4">Find a Doctor</h2>
-
-    <div class="card shadow-sm mb-4">
-        <div class="card-body">
-
-            <form asp-action="Index" method="get">
-
-                <div class="row g-3">
-
-                    <!-- Search By Name -->
-                    <div class="col-md-3">
-                        <label asp-for="SearchTerm" class="form-label">
-                            Doctor / Clinic
-                        </label>
-
-                        <input asp-for="SearchTerm"
-                               class="form-control"
-                               placeholder="Doctor or clinic name" />
-                    </div>
-
-                    <!-- Specialization -->
-                    <div class="col-md-2">
-                        <label asp-for="SpecializationId" class="form-label">
-                            Specialization
-                        </label>
-
-                        <select asp-for="SpecializationId"
-                                asp-items="Model.Specializations"
-                                class="form-select">
-
-                            <option value="">All</option>
-                        </select>
-                    </div>
-
-                    <!-- City -->
-                    <div class="col-md-2">
-                        <label asp-for="CityId" class="form-label">
-                            City
-                        </label>
-
-                        <select asp-for="CityId"
-                                asp-items="Model.Cities"
-                                class="form-select">
-
-                            <option value="">All Cities</option>
-                        </select>
-                    </div>
-
-                    <!-- Area -->
-                    <div class="col-md-2">
-                        <label asp-for="AreaId" class="form-label">
-                            Area
-                        </label>
-
-                        <select asp-for="AreaId"
-                                asp-items="Model.Areas"
-                                class="form-select">
-
-                            <option value="">All Areas</option>
-                        </select>
-                    </div>
-
-                    <!-- Max Price -->
-                    <div class="col-md-2">
-                        <label asp-for="MaxPrice" class="form-label">
-                            Max Fees
-                        </label>
-
-                        <input asp-for="MaxPrice"
-                               type="number"
-                               step="0.01"
-                               class="form-control"
-                               placeholder="500" />
-                    </div>
-
-                    <!-- Button -->
-                    <div class="col-md-1 d-flex align-items-end">
-                        <button type="submit"
-                                class="btn btn-primary w-100">
-
-                            Search
-                        </button>
-                    </div>
-
-                </div>
-
-            </form>
-
+<div class="search-listing animate-fade-in">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-5">
+        <div>
+            <h1 class="h2 fw-bold text-primary mb-1">Find Verified Specialists</h1>
+            <p class="text-muted small mb-0">Search through Egyptian's top-rated doctors and book instantly.</p>
         </div>
+        <button class="btn btn-tabibi-soft text-primary d-lg-none rounded-pill px-4 fw-bold shadow-sm" type="button" data-bs-toggle="offcanvas" data-bs-target="#searchFilters">
+            <i class="bi bi-sliders me-2"></i> Show Filters
+        </button>
     </div>
 
-    <!-- Doctors -->
-    <div class="row row-cols-1 row-cols-md-3 g-4">
-
-        @if (Model.Doctors != null && Model.Doctors.Any())
-        {
-            foreach (var doctor in Model.Doctors)
-            {
-                <div class="col">
-
-                    <div class="card h-100 shadow-sm">
-
-                        <div class="card-body text-center">
-
-                            <img src="https://via.placeholder.com/100"
-                                 class="rounded-circle mb-3"
-                                 alt="Doctor Image" />
-
-                            <h5 class="card-title">
-                                Dr. @(doctor.User?.FullName ?? "Unknown")
-                            </h5>
-
-                            <h6 class="card-subtitle mb-2 text-muted">
-                                @doctor.Specialization?.Name
-                            </h6>
-
-                            <ul class="list-unstyled mt-3 mb-4 text-start">
-
-                                <li>
-                                    <strong>Clinic:</strong>
-                                    @doctor.Clinic?.Name
-                                </li>
-
-                                <li>
-                                    <strong>City:</strong>
-                                    @doctor.Clinic?.City?.Name
-                                </li>
-
-                                <li>
-                                    <strong>Area:</strong>
-                                    @doctor.Clinic?.Area?.Name
-                                </li>
-
-                                <li>
-                                    <strong>Fees:</strong>
-                                    $@doctor.Fees
-                                </li>
-
-                                <li>
-                                    <strong>Rating:</strong>
-                                    @doctor.Rating / 5.0
-                                </li>
-
-                            </ul>
-
-                            <a href="#"
-                                   class="btn btn-outline-primary w-100">
-
-                                Book Appointment
-                            </a>
-
-                        </div>
-
+    <form asp-action="Index" method="get" class="search-filters-form" onsubmit="document.getElementById('searchPageField').value='1';">
+        <input type="hidden" asp-for="Page" id="searchPageField" />
+        <input type="hidden" asp-for="PageSize" />
+        
+        <div class="row g-4 mb-4">
+            <!-- Sidebar Filters -->
+            <aside class="col-lg-3">
+                <div class="offcanvas offcanvas-start offcanvas-lg search-filters-offcanvas border-0 shadow-lg" tabindex="-1" id="searchFilters" aria-labelledby="searchFiltersLabel">
+                    <div class="offcanvas-header border-bottom d-lg-none py-4">
+                        <h5 class="offcanvas-title fw-bold text-primary" id="searchFiltersLabel">Refine Search</h5>
+                        <button type="button" class="btn-close shadow-none" data-bs-dismiss="offcanvas" aria-label="Close"></button>
                     </div>
-
+                    <div class="offcanvas-body p-lg-0">
+                        <div class="tabibi-card border-0 shadow-sm overflow-hidden sticky-top" style="top: 6rem;">
+                            <div class="card-body p-4">
+                                <h6 class="fw-bold text-primary mb-4 d-none d-lg-flex align-items-center gap-2">
+                                    <i class="bi bi-funnel"></i> Filter Results
+                                </h6>
+                                <div class="vstack gap-4">
+                                    <div>
+                                        <label asp-for="SpecializationId" class="form-label small fw-bold text-muted text-uppercase letter-spacing-1 mb-2">Medical Field</label>
+                                        <select asp-for="SpecializationId" asp-items="Model.Specializations" class="form-select border shadow-none">
+                                            <option value="">All Specialties</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label asp-for="CityId" class="form-label small fw-bold text-muted text-uppercase letter-spacing-1 mb-2">Location (City)</label>
+                                        <select asp-for="CityId" asp-items="Model.Cities" class="form-select border shadow-none">
+                                            <option value="">All Cities</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label asp-for="AreaId" class="form-label small fw-bold text-muted text-uppercase letter-spacing-1 mb-2">District / Area</label>
+                                        <select asp-for="AreaId" asp-items="Model.Areas" class="form-select border shadow-none">
+                                            <option value="">All Areas</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label asp-for="MaxPrice" class="form-label small fw-bold text-muted text-uppercase letter-spacing-1 mb-2">Consultation Fee</label>
+                                        <div class="input-group border rounded-3 overflow-hidden">
+                                            <span class="input-group-text bg-light border-0 small">EGP</span>
+                                            <input asp-for="MaxPrice" type="number" step="0.01" class="form-control border-0" placeholder="Max budget" />
+                                        </div>
+                                    </div>
+                                    <div class="d-grid gap-2 pt-2">
+                                        <button type="submit" class="btn btn-primary rounded-pill fw-bold shadow-sm">
+                                            Apply Filters
+                                        </button>
+                                        <a asp-action="Index" class="btn btn-tabibi-soft text-primary btn-sm rounded-pill fw-bold">Reset Search</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-            }
-        }
-        else
-        {
-            <div class="col-12 text-center">
+            </aside>
 
-                <p class="text-muted">
-                    No doctors found matching your criteria.
-                </p>
+            <!-- Results Content -->
+            <div class="col-lg-9">
+                <div class="tabibi-card border-0 shadow-sm mb-5">
+                    <div class="card-body p-4 p-lg-4">
+                        <div class="row g-3 align-items-end">
+                            <div class="col-md-7">
+                                <label asp-for="SearchTerm" class="form-label small fw-bold text-muted text-uppercase letter-spacing-1 mb-2">Search Query</label>
+                                <div class="input-group border rounded-3 overflow-hidden shadow-sm">
+                                    <span class="input-group-text bg-white border-0 text-muted ps-3"><i class="bi bi-search"></i></span>
+                                    <input asp-for="SearchTerm" class="form-control border-0 bg-white fs-6 py-2" placeholder="Search by doctor or clinic name..." autocomplete="off" />
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <label asp-for="SortBy" class="form-label small fw-bold text-muted text-uppercase letter-spacing-1 mb-2">Order By</label>
+                                <select asp-for="SortBy" asp-items="Model.SortOptions" class="form-select border shadow-none fs-6 py-2" onchange="this.form.requestSubmit();"></select>
+                            </div>
+                            <div class="col-md-2 d-grid">
+                                <button type="submit" class="btn btn-primary rounded-3 py-2 fw-bold shadow-sm">Search</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4 px-1">
+                    <p class="text-muted small mb-0">
+                        Found <span class="fw-bold text-primary">@Model.TotalCount</span> verified specialists
+                        @if (Model.TotalPages > 1) {
+                            <span class="opacity-50 mx-2">|</span> <span>Showing Page @Model.Page of @Model.TotalPages</span>
+                        }
+                    </p>
+                </div>
+
+                <div class="row g-4">
+                    @if (Model.Doctors != null && Model.Doctors.Any())
+                    {
+                        foreach (var doctor in Model.Doctors)
+                        {
+                            var hasAvail = Model.DoctorsWithScheduleIds.Contains(doctor.Id);
+                            var isFav = Model.FavoriteDoctorIds.Contains(doctor.Id);
+                            <div class="col-12 animate-fade-up">
+                                @await Html.PartialAsync("_DoctorSearchCard", new Doctor_Reservation_System.ViewModels.DoctorSearch.DoctorSearchCardViewModel
+                                {
+                                    Doctor = doctor,
+                                    HasAvailability = hasAvail,
+                                    IsFavorite = isFav,
+                                    ShowFavoriteAction = Model.ShowFavoriteAction
+                                })
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="col-12">
+                            <div class="empty-state-card border-0 shadow-sm">
+                                <div class="bg-tabibi-soft text-primary rounded-circle d-flex align-items-center justify-content-center mx-auto mb-4 shadow-sm" style="width: 80px; height: 80px;">
+                                    <i class="bi bi-person-x fs-1"></i>
+                                </div>
+                                <h4 class="fw-bold text-dark">No specialists found</h4>
+                                <p class="text-muted small mb-5">We couldn't find any doctors matching your current filters. Try broadening your search terms or location.</p>
+                                <a asp-action="Index" class="btn btn-primary rounded-pill px-5 fw-bold shadow-sm">
+                                    Browse All Doctors
+                                </a>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                @if (Model.TotalPages > 1)
+                {
+                    <nav class="mt-5 d-flex justify-content-center" aria-label="Pagination">
+                        <ul class="pagination pagination-sm gap-2 mb-0">
+                            <li class="page-item @(Model.Page <= 1 ? "disabled" : "")">
+                                <a class="page-link border rounded-circle d-flex align-items-center justify-content-center shadow-sm" style="width: 38px; height: 38px;" href="@(Model.Page <= 1 ? "#" : Url.Action("Index", "Search", Model.ToRouteValues(Model.Page - 1)))">
+                                    <i class="bi bi-chevron-left"></i>
+                                </a>
+                            </li>
+                            @{
+                                var start = System.Math.Max(1, Model.Page - 2);
+                                var end = System.Math.Min(Model.TotalPages, Model.Page + 2);
+                                for (var p = start; p <= end; p++)
+                                {
+                                    <li class="page-item @(p == Model.Page ? "active" : "")">
+                                        <a class="page-link border rounded-circle d-flex align-items-center justify-content-center shadow-sm fw-bold" style="width: 38px; height: 38px;" href="@Url.Action("Index", "Search", Model.ToRouteValues(p))">@p</a>
+                                    </li>
+                                }
+                            }
+                            <li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : "")">
+                                <a class="page-link border rounded-circle d-flex align-items-center justify-content-center shadow-sm" style="width: 38px; height: 38px;" href="@(Model.Page >= Model.TotalPages ? "#" : Url.Action("Index", "Search", Model.ToRouteValues(Model.Page + 1)))">
+                                    <i class="bi bi-chevron-right"></i>
+                                </a>
+                            </li>
+                        </ul>
+                    </nav>
+                }
             </div>
-        }
-
-    </div>
-
+        </div>
+    </form>
 </div>

@@ -1,49 +1,72 @@
 @model IEnumerable<Doctor_Reservation_System.Models.ApplicationUser>
-
 @{
-    ViewData["Title"] = "System Users";
+    ViewData["Title"] = "Manage Users";
 }
 
-<div class="container mt-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2>System Users</h2>
-    </div>
+<div class="dashboard-wrapper tabibi-full-bleed">
+    <partial name="_DashboardSidebar" />
 
-    @if (!Model.Any())
-    {
-        <div class="alert alert-info">No users found.</div>
-    }
-    else
-    {
-        <div class="table-responsive shadow-sm rounded">
-            <table class="table table-hover table-striped mb-0">
-                <thead class="table-dark">
-                    <tr>
-                        <th>Email</th>
-                        <th>Name</th>
-                        <th>Phone</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var user in Model)
-                    {
-                        <tr>
-                            <td>@user.Email</td>
-                            <td>@user.FullName</td>
-                            <td>@user.PhoneNumber</td>
-                            <td>
-                                <a asp-action="UserDetails" asp-route-id="@user.Id" class="btn btn-sm btn-info">Details</a>
-                                <a asp-action="AssignRole" asp-route-id="@user.Id" class="btn btn-sm btn-warning">Roles</a>
-                                <a asp-action="DeleteUser" asp-route-id="@user.Id" class="btn btn-sm btn-danger">Delete</a>
-                                @* <form asp-action="ToggleUserStatus" asp-route-id="@user.Id" method="post" style="display:inline;">
-                                    <button type="submit" class="btn btn-sm btn-danger">Toggle Status</button>
-                                </form> *@
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
+    <main class="dashboard-content">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h1 class="h3 mb-1 fw-bold text-primary">System Users</h1>
+                <p class="text-muted small mb-0">Manage accounts for patients, doctors, and administrators</p>
+            </div>
         </div>
-    }
+
+        @if (Model == null || !Model.Any())
+        {
+            <div class="empty-state-card border-0 shadow-sm py-5">
+                <i class="bi bi-people-fill empty-state-icon opacity-25"></i>
+                <h4 class="fw-bold text-dark">No Users Found</h4>
+                <p class="text-muted mb-0">The system user list is currently empty.</p>
+            </div>
+        }
+        else
+        {
+            <div class="card border-0 shadow-sm overflow-hidden animate-fade-in">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0 tabibi-table">
+                        <thead>
+                            <tr>
+                                <th class="ps-4">User Details</th>
+                                <th>Phone</th>
+                                <th class="pe-4 text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var user in Model)
+                            {
+                                <tr>
+                                    <td class="ps-4">
+                                        <div class="d-flex align-items-center gap-3">
+                                            <div class="avatar-initials bg-tabibi-soft">
+                                                @(user.FullName?.Length > 0 ? user.FullName.Substring(0, 1) : (user.Email?.Length > 0 ? user.Email.Substring(0, 1) : "U"))
+                                            </div>
+                                            <div>
+                                                <div class="fw-bold text-dark">@user.FullName</div>
+                                                <div class="text-muted x-small">@user.Email</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="small text-muted">
+                                            <i class="bi bi-phone me-1"></i> @(string.IsNullOrEmpty(user.PhoneNumber) ? "—" : user.PhoneNumber)
+                                        </div>
+                                    </td>
+                                    <td class="pe-4 text-end">
+                                        <div class="d-flex justify-content-end gap-2">
+                                            <a asp-action="UserDetails" asp-route-id="@user.Id" class="btn btn-sm btn-light border-0 px-3 rounded-pill small fw-bold">Details</a>
+                                            <a asp-action="AssignRole" asp-route-id="@user.Id" class="btn btn-sm btn-white border px-3 rounded-pill small fw-bold">Roles</a>
+                                            <a asp-action="DeleteUser" asp-route-id="@user.Id" class="btn btn-sm btn-outline-danger px-3 rounded-pill small border-0 fw-bold" onclick="return confirm('Permanently delete this user account?');">Delete</a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+    </main>
 </div>

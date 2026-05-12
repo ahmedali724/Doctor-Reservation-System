@@ -1,49 +1,114 @@
 @model Doctor_Reservation_System.Models.ApplicationUser
 
 @{
-    ViewData["Title"] = "User Details";
+    ViewData["Title"] = "User Identity Profile";
 }
 
-<div class="container mt-4">
-    <h2>User Details</h2>
-    <hr />
+<div class="dashboard-wrapper tabibi-full-bleed">
+    <partial name="_DashboardSidebar" />
 
-    @if (Model == null)
-    {
-        <div class="alert alert-danger">User not found.</div>
-        <a asp-action="Users" class="btn btn-secondary">Back to List</a>
-    }
-    else
-    {
-        <div class="card shadow-sm">
-            <div class="card-body">
-                <dl class="row">
-                    <dt class="col-sm-3">ID</dt>
-                    <dd class="col-sm-9">@Model.Id</dd>
-
-                    <dt class="col-sm-3">Email</dt>
-                    <dd class="col-sm-9">@Model.Email</dd>
-
-                    <dt class="col-sm-3">Full Name</dt>
-                    <dd class="col-sm-9">@Model.FullName</dd>
-
-                    <dt class="col-sm-3">Gender</dt>
-                    <dd class="col-sm-9">@Model.Gender</dd>
-
-                    <dt class="col-sm-3">Birth Date</dt>
-                    <dd class="col-sm-9">@Model.BirthDate.ToShortDateString()</dd>
-
-                    <dt class="col-sm-3">Address</dt>
-                    <dd class="col-sm-9">@Model.Address</dd>
-
-                    <dt class="col-sm-3">Phone Number</dt>
-                    <dd class="col-sm-9">@Model.PhoneNumber</dd>
-                </dl>
+    <main class="dashboard-content animate-fade-in">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-5">
+            <div>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb mb-2">
+                        <li class="breadcrumb-item small"><a asp-action="Dashboard" class="text-decoration-none">Admin</a></li>
+                        <li class="breadcrumb-item small"><a asp-action="Users" class="text-decoration-none">Users</a></li>
+                        <li class="breadcrumb-item small active" aria-current="page">Details</li>
+                    </ol>
+                </nav>
+                <h1 class="h3 mb-1 fw-bold text-primary">User Identity Profile</h1>
+                <p class="text-muted small mb-0">Security and identification details for the selected system user</p>
             </div>
-            <div class="card-footer bg-white">
-                <a asp-action="AssignRole" asp-route-id="@Model.Id" class="btn btn-warning">Assign Role</a>
-                <a asp-action="Users" class="btn btn-secondary">Back to List</a>
+            <div class="d-flex gap-2">
+                <a asp-action="Users" class="btn btn-tabibi-soft text-primary rounded-pill px-4 fw-bold">
+                    <i class="bi bi-arrow-left me-2"></i> Back to Fleet
+                </a>
             </div>
         </div>
-    }
+
+        @if (Model == null)
+        {
+            <div class="empty-state-card">
+                <div class="bg-tabibi-soft text-danger rounded-circle d-flex align-items-center justify-content-center mx-auto mb-4 shadow-sm" style="width: 80px; height: 80px;">
+                    <i class="bi bi-person-x fs-1"></i>
+                </div>
+                <h4 class="fw-bold text-dark">User Not Found</h4>
+                <p class="text-muted small mb-5">The identity record you are looking for does not exist or has been removed from the directory.</p>
+                <a asp-action="Users" class="btn btn-primary rounded-pill px-5 fw-bold shadow-sm">View All Users</a>
+            </div>
+        }
+        else
+        {
+            <div class="row g-5">
+                <div class="col-lg-4">
+                    <div class="tabibi-card border-0 shadow-sm text-center p-5 mb-4">
+                        <div class="avatar-xl bg-tabibi-soft text-primary rounded-circle d-flex align-items-center justify-content-center mx-auto mb-4 shadow-sm fw-bold fs-1" style="width: 100px; height: 100px;">
+                            @(Model.FullName?.Length > 0 ? Model.FullName.Substring(0, 1) : "U")
+                        </div>
+                        <h4 class="fw-bold text-dark mb-1">@Model.FullName</h4>
+                        <p class="text-muted small mb-3">@Model.Email</p>
+                        <span class="badge badge-soft-primary px-3 rounded-pill py-2 fw-bold small">System Identity</span>
+                    </div>
+
+                    <div class="tabibi-card border-0 shadow-sm p-4">
+                        <h6 class="fw-bold text-primary mb-4">Quick Actions</h6>
+                        <div class="vstack gap-2">
+                            <a asp-action="AssignRole" asp-route-userId="@Model.Id" class="btn btn-tabibi-soft text-primary btn-sm text-start py-2">
+                                <i class="bi bi-shield-lock me-2"></i> Update Permissions
+                            </a>
+                            <a asp-action="DeleteUser" asp-route-id="@Model.Id" class="btn btn-tabibi-soft text-danger btn-sm text-start py-2">
+                                <i class="bi bi-person-dash me-2"></i> Deactivate Account
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-8">
+                    <div class="tabibi-card border-0 shadow-sm overflow-hidden mb-5">
+                        <div class="card-header bg-white border-0 py-4 px-4">
+                            <h5 class="fw-bold text-primary mb-0 d-flex align-items-center gap-2">
+                                <i class="bi bi-info-circle text-accent"></i>
+                                Identification Records
+                            </h5>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="list-group list-group-flush border-top border-light">
+                                <div class="list-group-item p-4 border-0 border-bottom">
+                                    <div class="row align-items-center">
+                                        <div class="col-sm-4"><span class="small fw-bold text-muted text-uppercase letter-spacing-1">Unique Identifier</span></div>
+                                        <div class="col-sm-8"><code class="small text-primary fw-bold">@Model.Id</code></div>
+                                    </div>
+                                </div>
+                                <div class="list-group-item p-4 border-0 border-bottom">
+                                    <div class="row align-items-center">
+                                        <div class="col-sm-4"><span class="small fw-bold text-muted text-uppercase letter-spacing-1">Primary Email</span></div>
+                                        <div class="col-sm-8"><span class="fw-bold text-dark">@Model.Email</span></div>
+                                    </div>
+                                </div>
+                                <div class="list-group-item p-4 border-0 border-bottom">
+                                    <div class="row align-items-center">
+                                        <div class="col-sm-4"><span class="small fw-bold text-muted text-uppercase letter-spacing-1">Biological Gender</span></div>
+                                        <div class="col-sm-8"><span class="badge badge-soft-light text-dark border px-3 rounded-pill fw-bold">@Model.Gender</span></div>
+                                    </div>
+                                </div>
+                                <div class="list-group-item p-4 border-0 border-bottom">
+                                    <div class="row align-items-center">
+                                        <div class="col-sm-4"><span class="small fw-bold text-muted text-uppercase letter-spacing-1">Date of Birth</span></div>
+                                        <div class="col-sm-8"><span class="text-dark fw-600">@Model.BirthDate.ToString("MMMM dd, yyyy")</span></div>
+                                    </div>
+                                </div>
+                                <div class="list-group-item p-4 border-0">
+                                    <div class="row align-items-start">
+                                        <div class="col-sm-4"><span class="small fw-bold text-muted text-uppercase letter-spacing-1">Residential Address</span></div>
+                                        <div class="col-sm-8 text-dark lh-base">@(string.IsNullOrEmpty(Model.Address) ? "Not provided" : Model.Address)</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </main>
 </div>

@@ -1,11 +1,13 @@
 ﻿using Doctor_Reservation_System.Models;
 using Doctor_Reservation_System.Repositories;
 using Doctor_Reservation_System.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Doctor_Reservation_System.Controllers
 {
+    [Authorize(Roles = "Doctor")]
     public class DoctorAppointmentsController : Controller
     {
         private readonly IAppointmentRepository _appointmentRepo;
@@ -127,10 +129,11 @@ namespace Doctor_Reservation_System.Controllers
                 return RedirectToAction("DoctorAllAppointments", new { Did = doctor.Id });
             }
 
-            // Must be today or past
-            if (appointment.AppointmentDate.Date > DateTime.Today)
+            // Appointment must have already occurred (date + end time must be in the past)
+            var appointmentEndDateTime = appointment.AppointmentDate.Date.Add(appointment.EndTime);
+            if (appointmentEndDateTime > DateTime.Now)
             {
-                TempData["Error"] = "Cannot complete a future appointment.";
+                TempData["Error"] = "Cannot complete an appointment before it has finished. Please wait until after the appointment end time.";
                 return RedirectToAction("DoctorAllAppointments", new { Did = doctor.Id });
             }
 
