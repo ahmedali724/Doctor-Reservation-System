@@ -70,13 +70,13 @@ namespace Doctor_Reservation_System.Data.Seeding
         {
             var doctorsData = new List<(string Email, string Name, int SpecId, int ClinicId, string Bio, int Exp, decimal Fees)>
             {
-                ("hassan@test.com", "Dr. Ahmed Hassan", 1, 1, "Expert Cardiologist with over 15 years of experience in heart surgery.", 15, 500),
-                ("mona@test.com", "Dr. Mona Zaki", 2, 2, "Specialist in cosmetic dentistry and dental implants.", 8, 300),
-                ("youssef@test.com", "Dr. Youssef El-Feky", 3, 3, "Dermatologist focusing on skin cancer and laser treatments.", 12, 450),
-                ("laila@test.com", "Dr. Laila Elwi", 4, 4, "Neurologist specializing in brain disorders and migraines.", 20, 600),
-                ("mahmoud@test.com", "Dr. Mahmoud Abdelaziz", 5, 5, "Pediatrician dedicated to infant health and vaccinations.", 10, 250),
-                ("nour@test.com", "Dr. Nour El-Sherif", 6, 6, "Orthopedic surgeon specializing in sports injuries.", 18, 550),
-                ("amr@test.com", "Dr. Amr Waked", 8, 7, "Psychiatrist focused on anxiety and depression treatments.", 7, 400)
+                ("hassan@test.com", "Ahmed Hassan", 1, 1, "Expert Cardiologist with over 15 years of experience in heart surgery.", 15, 500),
+                ("mona@test.com", "Mona Zaki", 2, 2, "Specialist in cosmetic dentistry and dental implants.", 8, 300),
+                ("youssef@test.com", "Youssef El-Feky", 3, 3, "Dermatologist focusing on skin cancer and laser treatments.", 12, 450),
+                ("laila@test.com", "Laila Elwi", 4, 4, "Neurologist specializing in brain disorders and migraines.", 20, 600),
+                ("mahmoud@test.com", "Mahmoud Abdelaziz", 5, 5, "Pediatrician dedicated to infant health and vaccinations.", 10, 250),
+                ("nour@test.com", "Nour El-Sherif", 6, 6, "Orthopedic surgeon specializing in sports injuries.", 18, 550),
+                ("amr@test.com", "Amr Waked", 8, 7, "Psychiatrist focused on anxiety and depression treatments.", 7, 400)
             };
 
             foreach (var d in doctorsData)
