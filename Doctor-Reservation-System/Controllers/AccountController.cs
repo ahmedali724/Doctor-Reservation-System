@@ -1,11 +1,13 @@
-﻿using Doctor_Reservation_System.Data;
+using Doctor_Reservation_System.Data;
 using Doctor_Reservation_System.Models;
 using Doctor_Reservation_System.Services;
 using Doctor_Reservation_System.ViewModels.Account;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
 
 namespace Doctor_Reservation_System.Controllers
 {
@@ -302,6 +304,107 @@ namespace Doctor_Reservation_System.Controllers
             return RedirectToAction("Index", "Home");
         }
 
+        // ─── EXTERNAL LOGIN (Google) ──────────────────────────────────────────────
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult ExternalLogin(string provider, string? returnUrl = null)
+        {
+            var redirectUrl = Url.Action(nameof(ExternalLoginCallback), "Account", new { returnUrl });
+            var properties = signInManager.ConfigureExternalAuthenticationProperties(provider, redirectUrl);
+            return Challenge(properties, provider);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> ExternalLoginCallback(string? returnUrl = null, string? remoteError = null)
+        {
+            if (remoteError != null)
+            {
+                ModelState.AddModelError("", $"Error from external provider: {remoteError}");
+                return RedirectToAction(nameof(Login));
+            }
+
+            var info = await signInManager.GetExternalLoginInfoAsync();
+            if (info == null)
+                return RedirectToAction(nameof(Login));
+
+            // Returning user — sign them straight in
+            var result = await signInManager.ExternalLoginSignInAsync(
+                info.LoginProvider, info.ProviderKey, isPersistent: false, bypassTwoFactor: true);
+
+            if (result.Succeeded)
+            {
+                var existingUser = await userManager.FindByLoginAsync(info.LoginProvider, info.ProviderKey);
+                return await RedirectByRole(existingUser!);
+            }
+
+            // New user — pre-fill their details from Google claims
+            var email = info.Principal.FindFirstValue(ClaimTypes.Email);
+            var name  = info.Principal.FindFirstValue(ClaimTypes.Name) ?? string.Empty;
+
+            var model = new ExternalLoginViewModel
+            {
+                Email         = email ?? string.Empty,
+                FullName      = name,
+                ProviderKey   = info.ProviderKey,
+                LoginProvider = info.LoginProvider
+            };
+
+            return View("ExternalLogin", model);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CompleteExternalLogin(ExternalLoginViewModel model)
+        {
+            if (!ModelState.IsValid)
+                return View("ExternalLogin", model);
+
+            // Create new user if they don't already have a local account
+            var user = await userManager.FindByEmailAsync(model.Email);
+            if (user == null)
+            {
+                user = new ApplicationUser
+                {
+                    FullName       = model.FullName,
+                    Email          = model.Email,
+                    UserName       = model.Email,
+                    Gender         = model.Gender,
+                    BirthDate      = model.BirthDate,
+                    Address        = model.Address,
+                    EmailConfirmed = true
+                };
+
+                var createResult = await userManager.CreateAsync(user);
+                if (!createResult.Succeeded)
+                {
+                    foreach (var error in createResult.Errors)
+                        ModelState.AddModelError("", error.Description);
+                    return View("ExternalLogin", model);
+                }
+
+                await userManager.AddToRoleAsync(user, "Patient");
+
+                context.Patients.Add(new Patient
+                {
+                    UserId    = user.Id,
+                    BloodType = model.BloodType ?? Doctor_Reservation_System.Models.BloodType.O_Positive
+                });
+                await context.SaveChangesAsync();
+            }
+
+            // Link the Google login to the account
+            var loginInfo = new UserLoginInfo(
+                model.LoginProvider ?? "Google",
+                model.ProviderKey   ?? string.Empty,
+                model.LoginProvider ?? "Google");
+
+            await userManager.AddLoginAsync(user, loginInfo);
+            await signInManager.SignInAsync(user, isPersistent: false);
+
+            return RedirectToAction("Profile", "Patient");
+        }
+
         // ─── LOGOUT ───────────────────────────────────────────────────────────────
 
         public async Task<IActionResult> Logout()
@@ -394,6 +497,25 @@ namespace Doctor_Reservation_System.Controllers
         }
 
         // ─── HELPERS ──────────────────────────────────────────────────────────────
+
+        private async Task<IActionResult> RedirectByRole(ApplicationUser user)
+        {
+            if (await userManager.IsInRoleAsync(user, "Admin"))
+                return RedirectToAction("Dashboard", "Admin");
+
+            if (await userManager.IsInRoleAsync(user, "Doctor"))
+            {
+                var doctor = await context.Doctors.FirstOrDefaultAsync(d => d.UserId == user.Id);
+                if (doctor != null && !doctor.IsApproved)
+                    return RedirectToAction("PendingApproval", "Doctor");
+                return RedirectToAction("Dashboard", "Doctor");
+            }
+
+            if (await userManager.IsInRoleAsync(user, "Patient"))
+                return RedirectToAction("Profile", "Patient");
+
+            return RedirectToAction("Index", "Home");
+        }
 
         private async Task<IEnumerable<SelectListItem>> GetSpecializationSelectList()
         {

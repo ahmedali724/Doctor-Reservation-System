@@ -1,0 +1,108 @@
+@model Doctor_Reservation_System.ViewModels.Account.ExternalLoginViewModel
+
+@{
+    ViewData["Title"] = "Complete Your Profile";
+}
+
+<div class="auth-container py-5">
+    <div class="auth-card" style="max-width: 560px;">
+
+        <div class="auth-header">
+            <a asp-controller="Home" asp-action="Index">
+                <img src="~/Logo2.png" alt="Tabibi" class="auth-logo" style="height: 48px; width: auto;" />
+            </a>
+            <h1>Complete Your Profile</h1>
+            <p>
+                <span class="badge rounded-pill px-3 py-2 mb-2"
+                      style="background:linear-gradient(135deg,#4285F4,#34A853); font-size:.8rem;">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="14" height="14" class="me-1">
+                        <path fill="#fff" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+                        <path fill="#fff" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+                        <path fill="#fff" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+                        <path fill="#fff" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.36-8.16 2.36-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+                    </svg>
+                    Signed in with Google
+                </span>
+                <br />
+                Just a few more details to finish setting up your account.
+            </p>
+        </div>
+
+        <form asp-action="CompleteExternalLogin" method="post">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small border-0 mb-4" role="alert"></div>
+
+            @* Hidden fields carried over from the OAuth flow *@
+            <input type="hidden" asp-for="ProviderKey" />
+            <input type="hidden" asp-for="LoginProvider" />
+
+            @* Email — read-only, comes from Google *@
+            <div class="form-floating mb-3">
+                <input asp-for="Email" class="form-control" readonly
+                       style="background:#f8f9fa; cursor:not-allowed;" />
+                <label asp-for="Email">Email address (from Google)</label>
+                <span asp-validation-for="Email" class="text-danger small mt-1 d-block"></span>
+            </div>
+
+            @* Full Name *@
+            <div class="form-floating mb-3">
+                <input asp-for="FullName" class="form-control" placeholder="Your full name" />
+                <label asp-for="FullName">Full Name</label>
+                <span asp-validation-for="FullName" class="text-danger small mt-1 d-block"></span>
+            </div>
+
+            @* Gender *@
+            <div class="form-floating mb-3">
+                <select asp-for="Gender" class="form-select"
+                        asp-items="Html.GetEnumSelectList<Doctor_Reservation_System.Models.Gender>()">
+                    <option value="" disabled selected>Select gender</option>
+                </select>
+                <label asp-for="Gender">Gender</label>
+                <span asp-validation-for="Gender" class="text-danger small mt-1 d-block"></span>
+            </div>
+
+            @* Date of Birth *@
+            <div class="form-floating mb-3">
+                <input asp-for="BirthDate" type="date" class="form-control"
+                       max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                <label asp-for="BirthDate">Date of Birth</label>
+                <span asp-validation-for="BirthDate" class="text-danger small mt-1 d-block"></span>
+            </div>
+
+            @* Address *@
+            <div class="form-floating mb-3">
+                <input asp-for="Address" class="form-control" placeholder="Your address" />
+                <label asp-for="Address">Address</label>
+                <span asp-validation-for="Address" class="text-danger small mt-1 d-block"></span>
+            </div>
+
+            @* Blood Type *@
+            <div class="form-floating mb-4">
+                <select asp-for="BloodType" class="form-select"
+                        asp-items="Html.GetEnumSelectList<Doctor_Reservation_System.Models.BloodType>()">
+                    <option value="" disabled selected>Select blood type</option>
+                </select>
+                <label asp-for="BloodType">Blood Type</label>
+                <span asp-validation-for="BloodType" class="text-danger small mt-1 d-block"></span>
+            </div>
+
+            <button type="submit" id="completeProfileBtn"
+                    class="btn btn-primary w-100 py-2 fw-bold shadow-sm mb-3">
+                <i class="bi bi-check-circle me-2"></i>Complete Registration
+            </button>
+
+            <div class="text-center">
+                <p class="small text-muted mb-0">
+                    Prefer to use a password?
+                    <a asp-action="RegisterPatient" class="fw-semibold text-decoration-none">Register manually</a>
+                </p>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

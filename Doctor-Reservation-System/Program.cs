@@ -46,6 +46,20 @@ namespace Doctor_Reservation_System
                 options.AccessDeniedPath = "/Account/AccessDenied";
             });
 
+            builder.Services.AddAuthentication()
+                .AddGoogle(options =>
+                {
+                    options.ClientId = "1008549410546-s4p544isd698t41v5ikgm7nhh4knl3ue.apps.googleusercontent.com";
+                    options.ClientSecret = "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";
+
+                })
+                .AddFacebook(options =>
+                {
+                    options.AppId = "985117533874092";
+                    options.AppSecret = "a7dffc4183d63d77e0e930d4c7c29d74";
+
+                });
+
             var app = builder.Build();
 
             // HTTP pipeline
