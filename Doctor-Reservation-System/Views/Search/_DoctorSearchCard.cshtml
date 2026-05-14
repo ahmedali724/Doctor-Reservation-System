@@ -9,11 +9,20 @@
     <div class="row g-0 align-items-stretch">
         <div class="col-md-auto text-center p-4 bg-tabibi-soft d-flex flex-column align-items-center justify-content-center border-end border-light" style="min-width: 180px;">
             <div class="position-relative mb-3">
-                <div class="avatar-xl bg-white rounded-circle shadow-sm p-1">
-                    <div class="bg-tabibi-soft text-primary rounded-circle d-flex align-items-center justify-content-center fw-bold h-100 w-100 fs-2">
-                        @(name.Length > 0 ? name.Substring(0, 1) : "D")
+                @if (!string.IsNullOrEmpty(d.ImageUrl))
+                {
+                    <div class="bg-white rounded-circle shadow-sm p-1" style="width: 100px; height: 100px;">
+                        <img src="@d.ImageUrl" alt="Dr. @name" class="rounded-circle" style="width: 92px; height: 92px; object-fit: cover;" />
                     </div>
-                </div>
+                }
+                else
+                {
+                    <div class="bg-white rounded-circle shadow-sm p-1" style="width: 100px; height: 100px;">
+                        <div class="bg-tabibi-soft text-primary rounded-circle d-flex align-items-center justify-content-center fw-bold fs-2" style="width: 92px; height: 92px;">
+                            @(name.Length > 0 ? name.Substring(0, 1) : "D")
+                        </div>
+                    </div>
+                }
                 @if (Model.HasAvailability)
                 {
                     <span class="position-absolute bottom-0 end-0 bg-success border border-white border-2 rounded-circle" style="width: 18px; height: 18px;" title="Online Booking Available"></span>
@@ -95,6 +104,18 @@
                 <a class="btn btn-primary rounded-pill px-5 fw-bold shadow-sm flex-grow-1 flex-md-grow-0" asp-controller="PatientAppointments" asp-action="BookAppointment" asp-route-Did="@d.Id">
                     <i class="bi bi-calendar-plus me-2"></i> Book Appointment
                 </a>
+                
+                @if (d.Clinic != null)
+                {
+                    <button type="button" 
+                            class="btn btn-outline-primary rounded-circle d-flex align-items-center justify-content-center p-0 shadow-none border btn-view-location" 
+                            style="width: 48px; height: 48px;" 
+                            data-bs-toggle="modal" 
+                            data-bs-target="#clinicMapModal_@d.Clinic.Id"
+                            title="View Clinic Location">
+                        <i class="bi bi-geo-alt-fill"></i>
+                    </button>
+                }
                 
                 @if (Model.ShowFavoriteAction)
                 {

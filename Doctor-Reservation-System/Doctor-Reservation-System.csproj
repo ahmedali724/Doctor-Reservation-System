@@ -10,6 +10,7 @@
   <ItemGroup>
     <Folder Include="Helpers\" />
     <Folder Include="Migrations\" />
+    <Folder Include="wwwroot\uploads\DoctorImages\" />
   </ItemGroup>
 
   <ItemGroup>

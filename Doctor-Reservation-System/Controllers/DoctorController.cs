@@ -116,7 +116,8 @@ namespace Doctor_Reservation_System.Controllers
                 About = doctor.About,
                 Rating = doctor.Rating,
                 IsApproved = doctor.IsApproved,
-                LicenseFile = doctor.LicenseFile
+                LicenseFile = doctor.LicenseFile,
+                ImageUrl = doctor.ImageUrl
             };
 
             return View(viewModel);
@@ -140,6 +141,7 @@ namespace Doctor_Reservation_System.Controllers
                 Fees = doctor.Fees,
                 About = doctor.About,
                 ExistingLicenseFile = doctor.LicenseFile,
+                ExistingImageUrl = doctor.ImageUrl,
                 Specializations = specializations.Select(s => new SelectListItem { Value = s.Id.ToString(), Text = s.Name }),
                 Clinics = clinics.Select(c => new SelectListItem { Value = c.Id.ToString(), Text = c.Name })
             };
@@ -170,6 +172,7 @@ namespace Doctor_Reservation_System.Controllers
             doctor.SpecializationId = model.SpecializationId;
             doctor.ClinicId = model.ClinicId;
 
+            // Handle License Upload
             if (model.LicenseUpload != null && model.LicenseUpload.Length > 0)
             {
                 var uploadsFolder = Path.Combine(_env.WebRootPath, "uploads", "licenses");
@@ -183,7 +186,69 @@ namespace Doctor_Reservation_System.Controllers
                     await model.LicenseUpload.CopyToAsync(stream);
                 }
 
+                // Delete old license file if exists
+                if (!string.IsNullOrEmpty(doctor.LicenseFile))
+                {
+                    var oldFilePath = Path.Combine(_env.WebRootPath, doctor.LicenseFile.TrimStart('/'));
+                    if (System.IO.File.Exists(oldFilePath))
+                    {
+                        System.IO.File.Delete(oldFilePath);
+                    }
+                }
+
                 doctor.LicenseFile = "/uploads/licenses/" + uniqueFileName;
+            }
+
+            // Handle Image Upload
+            if (model.ImageUpload != null && model.ImageUpload.Length > 0)
+            {
+                // Validate image file
+                var allowedExtensions = new[] { ".jpg", ".jpeg", ".png", ".gif" };
+                var extension = Path.GetExtension(model.ImageUpload.FileName).ToLowerInvariant();
+                
+                if (!allowedExtensions.Contains(extension))
+                {
+                    ModelState.AddModelError("ImageUpload", "Only image files (jpg, jpeg, png, gif) are allowed.");
+                    var specializations = await _specializationRepo.GetAllAsync();
+                    var clinics = await _clinicRepo.GetAllAsync();
+                    model.Specializations = specializations.Select(s => new SelectListItem { Value = s.Id.ToString(), Text = s.Name });
+                    model.Clinics = clinics.Select(c => new SelectListItem { Value = c.Id.ToString(), Text = c.Name });
+                    return View(model);
+                }
+
+                // Validate file size (max 5MB)
+                if (model.ImageUpload.Length > 5 * 1024 * 1024)
+                {
+                    ModelState.AddModelError("ImageUpload", "Image file size cannot exceed 5MB.");
+                    var specializations = await _specializationRepo.GetAllAsync();
+                    var clinics = await _clinicRepo.GetAllAsync();
+                    model.Specializations = specializations.Select(s => new SelectListItem { Value = s.Id.ToString(), Text = s.Name });
+                    model.Clinics = clinics.Select(c => new SelectListItem { Value = c.Id.ToString(), Text = c.Name });
+                    return View(model);
+                }
+
+                var imageFolder = Path.Combine(_env.WebRootPath, "uploads", "DoctorImages");
+                Directory.CreateDirectory(imageFolder);
+
+                var uniqueImageName = Guid.NewGuid().ToString() + extension;
+                var imagePath = Path.Combine(imageFolder, uniqueImageName);
+
+                using (var stream = new FileStream(imagePath, FileMode.Create))
+                {
+                    await model.ImageUpload.CopyToAsync(stream);
+                }
+
+                // Delete old image if exists
+                if (!string.IsNullOrEmpty(doctor.ImageUrl))
+                {
+                    var oldImagePath = Path.Combine(_env.WebRootPath, doctor.ImageUrl.TrimStart('/'));
+                    if (System.IO.File.Exists(oldImagePath))
+                    {
+                        System.IO.File.Delete(oldImagePath);
+                    }
+                }
+
+                doctor.ImageUrl = "/uploads/DoctorImages/" + uniqueImageName;
             }
 
             _doctorRepo.Update(doctor);

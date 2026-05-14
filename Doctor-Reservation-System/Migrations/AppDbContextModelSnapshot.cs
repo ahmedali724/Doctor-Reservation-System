@@ -285,6 +285,9 @@ namespace Doctor_Reservation_System.Migrations
                     b.Property<decimal>("Fees")
                         .HasColumnType("decimal(10,2)");
 
+                    b.Property<string>("ImageUrl")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<bool>("IsApproved")
                         .HasColumnType("bit");
 

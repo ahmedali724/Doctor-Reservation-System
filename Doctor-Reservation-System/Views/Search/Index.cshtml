@@ -169,3 +169,34 @@
         </div>
     </form>
 </div>
+
+@* Render clinic map modals for all doctors with clinics *@
+@if (Model.Doctors != null && Model.Doctors.Any())
+{
+    var uniqueClinics = Model.Doctors
+        .Where(d => d.Clinic != null)
+        .Select(d => d.Clinic)
+        .DistinctBy(c => c.Id)
+        .ToList();
+    
+    foreach (var clinic in uniqueClinics)
+    {
+        @await Html.PartialAsync("_ClinicMapModal", clinic)
+    }
+}
+
+@section Styles {
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+          integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+          crossorigin="anonymous" />
+    <link rel="stylesheet" href="~/css/clinic-map.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+            integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+            crossorigin="anonymous"></script>
+    <script src="~/js/clinic-map.js" asp-append-version="true"></script>
+}
