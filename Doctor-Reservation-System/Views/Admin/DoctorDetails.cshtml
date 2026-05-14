@@ -1,0 +1,171 @@
+@model Doctor_Reservation_System.Models.Doctor
+
+@{
+    ViewData["Title"] = "Medical Provider Credentials";
+}
+
+<div class="dashboard-wrapper tabibi-full-bleed">
+    <partial name="_DashboardSidebar" />
+
+    <main class="dashboard-content animate-fade-in">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-5">
+            <div>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb mb-2">
+                        <li class="breadcrumb-item small"><a asp-action="Dashboard" class="text-decoration-none">Admin</a></li>
+                        <li class="breadcrumb-item small"><a asp-action="AllDoctors" class="text-decoration-none">Practitioners</a></li>
+                        <li class="breadcrumb-item small active" aria-current="page">Credentials</li>
+                    </ol>
+                </nav>
+                <h1 class="h3 mb-1 fw-bold text-primary">Doctor Credentials</h1>
+                <p class="text-muted small mb-0">Complete medical verification and practice profile records</p>
+            </div>
+            <div class="d-flex gap-2">
+                <a asp-action="AllDoctors" class="btn btn-tabibi-soft text-primary rounded-pill px-4 fw-bold">
+                    <i class="bi bi-arrow-left me-2"></i> All Practitioners
+                </a>
+            </div>
+        </div>
+
+        @if (Model == null)
+        {
+            <div class="empty-state-card">
+                <div class="bg-tabibi-soft text-danger rounded-circle d-flex align-items-center justify-content-center mx-auto mb-4 shadow-sm" style="width: 80px; height: 80px;">
+                    <i class="bi bi-search fs-1"></i>
+                </div>
+                <h4 class="fw-bold text-dark">Provider Not Found</h4>
+                <p class="text-muted small mb-5">The medical practitioner profile you are trying to view is no longer available in the system.</p>
+                <a asp-action="AllDoctors" class="btn btn-primary rounded-pill px-5 fw-bold shadow-sm">Review Directory</a>
+            </div>
+        }
+        else
+        {
+            <div class="row g-5">
+                <div class="col-lg-4">
+                    <div class="tabibi-card border-0 shadow-sm text-center p-5 mb-4">
+                        <div class="avatar-xl bg-tabibi-soft text-primary rounded-circle d-flex align-items-center justify-content-center mx-auto mb-4 shadow-sm fw-bold fs-1" style="width: 100px; height: 100px;">
+                            @(Model.User?.FullName?.Length > 0 ? Model.User.FullName.Substring(0, 1) : "D")
+                        </div>
+                        <h4 class="fw-bold text-dark mb-1">Dr. @(Model.User?.FullName ?? "Unknown")</h4>
+                        <p class="text-muted small mb-3">@(Model.Specialization?.Name ?? "General Practice")</p>
+                        
+                        @if (Model.IsApproved) {
+                            <span class="badge badge-soft-success px-4 rounded-pill py-2 fw-bold small"><i class="bi bi-patch-check-fill me-1"></i> Fully Verified</span>
+                        } else {
+                            <span class="badge badge-soft-warning px-4 rounded-pill py-2 fw-bold small"><i class="bi bi-hourglass-split me-1"></i> Verification Pending</span>
+                        }
+                    </div>
+
+                    <div class="tabibi-card border-0 shadow-sm p-4 mb-4">
+                        <h6 class="fw-bold text-primary mb-4">Practice Stats</h6>
+                        <div class="hstack gap-4 justify-content-center">
+                            <div class="text-center">
+                                <div class="h5 fw-bold text-dark mb-0">@Model.Rating.ToString("0.0")</div>
+                                <div class="x-small text-muted text-uppercase fw-bold opacity-75">Rating</div>
+                            </div>
+                            <div class="vr opacity-10"></div>
+                            <div class="text-center">
+                                <div class="h5 fw-bold text-dark mb-0">@Model.ExperienceYears</div>
+                                <div class="x-small text-muted text-uppercase fw-bold opacity-75">Years</div>
+                            </div>
+                            <div class="vr opacity-10"></div>
+                            <div class="text-center">
+                                <div class="h5 fw-bold text-dark mb-0">@Model.Fees.ToString("N0")</div>
+                                <div class="x-small text-muted text-uppercase fw-bold opacity-75">EGP</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-3">
+                        <a asp-action="EditDoctor" asp-route-id="@Model.Id" class="btn btn-primary rounded-pill py-3 fw-bold shadow-sm">
+                            <i class="bi bi-pencil-square me-2"></i> Update Medical Profile
+                        </a>
+                    </div>
+                </div>
+
+                <div class="col-lg-8">
+                    <div class="tabibi-card border-0 shadow-sm overflow-hidden mb-5">
+                        <div class="card-header bg-white border-0 py-4 px-4">
+                            <h5 class="fw-bold text-primary mb-0 d-flex align-items-center gap-2">
+                                <i class="bi bi-clipboard2-pulse text-accent"></i>
+                                Professional Dossier
+                            </h5>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="list-group list-group-flush border-top border-light">
+                                <div class="list-group-item p-4 border-0 border-bottom">
+                                    <div class="row align-items-center">
+                                        <div class="col-sm-4"><span class="small fw-bold text-muted text-uppercase letter-spacing-1">Associated Email</span></div>
+                                        <div class="col-sm-8"><span class="fw-bold text-dark">@(Model.User?.Email ?? "Not available")</span></div>
+                                    </div>
+                                </div>
+                                <div class="list-group-item p-4 border-0 border-bottom">
+                                    <div class="row align-items-center">
+                                        <div class="col-sm-4"><span class="small fw-bold text-muted text-uppercase letter-spacing-1">Primary Clinic</span></div>
+                                        <div class="col-sm-8"><span class="badge badge-soft-light text-dark border px-3 rounded-pill fw-bold">@(Model.Clinic?.Name ?? "Private Clinic")</span></div>
+                                    </div>
+                                </div>
+                                <div class="list-group-item p-4 border-0 border-bottom">
+                                    <div class="row align-items-start">
+                                        <div class="col-sm-4"><span class="small fw-bold text-muted text-uppercase letter-spacing-1">Professional Bio</span></div>
+                                        <div class="col-sm-8 text-dark lh-base">@(string.IsNullOrEmpty(Model.About) ? "No description provided." : Model.About)</div>
+                                    </div>
+                                </div>
+                                <div class="list-group-item p-4 border-0">
+                                    <div class="row align-items-center">
+                                        <div class="col-sm-4"><span class="small fw-bold text-muted text-uppercase letter-spacing-1">System Status</span></div>
+                                        <div class="col-sm-8">
+                                            @if (Model.IsApproved) {
+                                                <div class="d-flex align-items-center gap-2 text-success fw-bold small">
+                                                    <i class="bi bi-shield-fill-check"></i> ACTIVE & VERIFIED
+                                                </div>
+                                            } else {
+                                                <div class="d-flex align-items-center gap-2 text-warning fw-bold small">
+                                                    <i class="bi bi-clock-history"></i> UNDER REVIEW
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                                @if (!string.IsNullOrEmpty(Model.LicenseFile))
+                                {
+                                    <div class="list-group-item p-4 border-0 border-bottom">
+                                        <div class="row align-items-center">
+                                            <div class="col-sm-4"><span class="small fw-bold text-muted text-uppercase letter-spacing-1">Medical License</span></div>
+                                            <div class="col-sm-8">
+                                                <a href="@Model.LicenseFile" target="_blank" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                                                    <i class="bi bi-file-earmark-text me-1"></i> View License Document
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                                @if (!Model.IsApproved)
+                                {
+                                    <div class="list-group-item p-4 border-0">
+                                        <div class="row align-items-center">
+                                            <div class="col-sm-4"><span class="small fw-bold text-muted text-uppercase letter-spacing-1">Actions</span></div>
+                                            <div class="col-sm-8 d-flex gap-2">
+                                                <form asp-action="ApproveDoctor" asp-route-id="@Model.Id" method="post" class="d-inline">
+                                                    <button type="submit" class="btn btn-success rounded-pill px-4 fw-bold shadow-sm">
+                                                        <i class="bi bi-check-circle me-1"></i> Approve
+                                                    </button>
+                                                </form>
+                                                <form asp-action="RejectDoctor" asp-route-id="@Model.Id" method="post" class="d-inline"
+                                                      onsubmit="return confirm('Are you sure you want to reject this doctor?');">
+                                                    <button type="submit" class="btn btn-outline-danger rounded-pill px-4 fw-bold">
+                                                        <i class="bi bi-x-circle me-1"></i> Reject
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </main>
+</div>

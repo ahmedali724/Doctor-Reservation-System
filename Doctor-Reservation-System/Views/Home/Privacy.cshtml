@@ -1,6 +1,48 @@
-﻿@{
+@{
     ViewData["Title"] = "Privacy Policy";
 }
-<h1>@ViewData["Title"]</h1>
 
-<p>Use this page to detail your site's privacy policy.</p>
+<div class="container py-5 animate-fade-in">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="text-center mb-5">
+                <h1 class="display-5 fw-bold text-primary mb-3">@ViewData["Title"]</h1>
+                <div class="tabibi-accent-line mx-auto"></div>
+            </div>
+
+            <div class="card tabibi-card p-4 p-lg-5">
+                <div class="card-body p-0">
+                    <p class="lead text-muted mb-4">At Tabibi, we take your medical privacy seriously. This policy outlines how we handle your personal and healthcare data.</p>
+                    
+                    <h3 class="h5 fw-bold text-dark mt-4">1. Data Collection</h3>
+                    <p class="text-muted small">We collect information provided during registration, including your name, contact details, and any medical history shared for appointment purposes.</p>
+
+                    <h3 class="h5 fw-bold text-dark mt-4">2. Usage of Information</h3>
+                    <p class="text-muted small">Your data is primarily used to facilitate appointments between patients and healthcare providers. We do not sell your personal data to third parties.</p>
+
+                    <h3 class="h5 fw-bold text-dark mt-4">3. Data Security</h3>
+                    <p class="text-muted small">We implement industry-standard encryption and security measures to protect your healthcare records and account information.</p>
+
+                    <div class="mt-5 pt-4 border-top">
+                        <p class="small text-muted mb-0">Last updated: May 2026</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mt-4">
+                <a asp-controller="Home" asp-action="Index" class="btn btn-tabibi-soft text-primary rounded-pill px-4 fw-bold">
+                    <i class="bi bi-house-door me-2"></i> Return Home
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .tabibi-accent-line {
+        width: 60px;
+        height: 4px;
+        background-color: var(--tabibi-accent);
+        border-radius: 2px;
+    }
+</style>

@@ -1,0 +1,81 @@
+@model Doctor_Reservation_System.ViewModels.DoctorSchedule.DoctorScheduleViewModel
+@using System
+@{
+    ViewData["Title"] = "Add Time Slot";
+}
+
+<div class="dashboard-wrapper tabibi-full-bleed">
+    <partial name="_DashboardSidebar" />
+
+    <main class="dashboard-content">
+        <div class="row justify-content-center">
+            <div class="col-lg-7">
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <a asp-action="Index" class="btn btn-tabibi-soft text-primary rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                        <i class="bi bi-arrow-left fs-5"></i>
+                    </a>
+                    <div>
+                        <h1 class="h3 mb-0 fw-bold text-primary">Add Time Slot</h1>
+                        <p class="text-muted small mb-0">Define a new availability window for your profile</p>
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm rounded-4 animate-fade-in">
+                    <div class="card-body p-4 p-lg-5">
+                        <form asp-action="Create">
+                            <div asp-validation-summary="ModelOnly" class="alert badge-soft-danger border-0 small mb-4"></div>
+                            
+                            <div class="row g-4">
+                                <div class="col-12">
+                                    <div class="form-floating">
+                                        <select asp-for="DayOfWeek" asp-items="Html.GetEnumSelectList<DayOfWeek>()" class="form-select border-0 bg-light rounded-3" id="daySelect">
+                                            <option value="">Choose a day...</option>
+                                        </select>
+                                        <label for="daySelect" asp-for="DayOfWeek">Day of the Week</label>
+                                        <span asp-validation-for="DayOfWeek" class="text-danger x-small mt-1 d-block"></span>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="form-floating">
+                                        <input asp-for="StartTime" type="time" class="form-control border-0 bg-light rounded-3" id="startTime" />
+                                        <label for="startTime" asp-for="StartTime">Shift Start Time</label>
+                                        <span asp-validation-for="StartTime" class="text-danger x-small mt-1 d-block"></span>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="form-floating">
+                                        <input asp-for="EndTime" type="time" class="form-control border-0 bg-light rounded-3" id="endTime" />
+                                        <label for="endTime" asp-for="EndTime">Shift End Time</label>
+                                        <span asp-validation-for="EndTime" class="text-danger x-small mt-1 d-block"></span>
+                                    </div>
+                                </div>
+
+                                <div class="col-12">
+                                    <div class="form-floating">
+                                        <input asp-for="AppointmentDuration" type="number" class="form-control border-0 bg-light rounded-3" id="duration" placeholder="e.g. 30" />
+                                        <label for="duration" asp-for="AppointmentDuration">Consultation Duration (Minutes)</label>
+                                        <div class="form-text x-small ps-1 pt-1">Typical duration is between 15-60 minutes.</div>
+                                        <span asp-validation-for="AppointmentDuration" class="text-danger x-small mt-1 d-block"></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mt-5 pt-3 border-top d-flex gap-3">
+                                <button type="submit" class="btn btn-primary rounded-pill px-5 py-2 fw-bold shadow-sm">
+                                    <i class="bi bi-save me-2"></i> Save Availability
+                                </button>
+                                <a asp-action="Index" class="btn btn-light rounded-pill px-4 py-2 fw-bold text-muted">Cancel</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

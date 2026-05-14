@@ -1,0 +1,168 @@
+﻿@model Doctor_Reservation_System.Models.Appointment
+@using Doctor_Reservation_System.Models
+@{
+    ViewData["Title"] = "Appointment details";
+    var doctorName = Model.Doctor?.User?.FullName ?? "Doctor";
+    var canReschedule = Model.Status == AppointmentStatus.Pending || Model.Status == AppointmentStatus.Confirmed;
+}
+
+<div class="appointment-details-page">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb small mb-0">
+            <li class="breadcrumb-item"><a asp-action="PatientAllAppointments">My appointments</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Visit #@Model.Id</li>
+        </ol>
+    </nav>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+        <div>
+            <h1 class="h3 fw-bold text-tabibi-primary mb-2">Appointment details</h1>
+            <p class="text-muted small mb-0">Reference <strong>#@Model.Id</strong> · Created @Model.CreatedAt.ToLocalTime().ToString("dd MMM yyyy, HH:mm")</p>
+        </div>
+        <span class="badge rounded-pill px-3 py-2 appointment-status-badge appointment-status-@Model.Status.ToString().ToLowerInvariant()">
+            @Model.Status
+        </span>
+    </div>
+
+    <div class="row g-4 align-items-start">
+        <div class="col-lg-8">
+            <header class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4 doctor-booking-hero">
+                <div class="row g-0 align-items-stretch">
+                    <div class="col-md-auto p-4 text-center text-md-start bg-tabibi-soft-subtle">
+                        <div class="rounded-circle border border-3 border-white shadow-sm booking-hero-avatar d-inline-flex align-items-center justify-content-center bg-white text-tabibi-primary fw-bold fs-3" style="width:112px;height:112px;" aria-hidden="true">
+                            @(doctorName.Length > 0 ? char.ToUpper(doctorName[0]) : '?')
+                        </div>
+                    </div>
+                    <div class="col p-4 d-flex flex-column justify-content-center">
+                        <p class="text-uppercase small fw-semibold tabibi-eyebrow text-muted mb-1">Your doctor</p>
+                        <h2 class="h4 fw-bold text-tabibi-primary mb-2">Dr. @doctorName</h2>
+                        <p class="text-muted small mb-3">Doctor ID: @Model.DoctorId</p>
+                        <div class="d-flex flex-wrap gap-2">
+                            <a class="btn btn-outline-primary btn-sm rounded-3" asp-controller="PatientAppointments" asp-action="BookAppointment" asp-route-Did="@Model.DoctorId">
+                                <i class="bi bi-calendar-plus me-1" aria-hidden="true"></i>Book again
+                            </a>
+                            @if (canReschedule)
+                            {
+                                <a class="btn btn-warning btn-sm rounded-3 text-dark" asp-action="RescheduleAppointment" asp-route-id="@Model.Id">
+                                    <i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i>Reschedule
+                                </a>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <section class="card border-0 shadow-sm rounded-4 mb-4" aria-labelledby="appt-about-heading">
+                <div class="card-body p-4">
+                    <h2 id="appt-about-heading" class="h5 fw-bold text-tabibi-primary mb-3">About this visit</h2>
+                    <p class="text-muted mb-0">
+                        This appointment is scheduled with Dr. @doctorName. Use the actions above to book another visit or request a new time when reschedules are allowed.
+                    </p>
+                </div>
+            </section>
+
+            <section class="card border-0 shadow-sm rounded-4 mb-4" aria-labelledby="appt-schedule-heading">
+                <div class="card-body p-4">
+                    <h2 id="appt-schedule-heading" class="h5 fw-bold text-tabibi-primary mb-4">
+                        <i class="bi bi-calendar-week me-2 text-accent" aria-hidden="true"></i>Schedule
+                    </h2>
+                    <div class="row g-3">
+                        <div class="col-sm-6">
+                            <div class="rounded-4 border bg-light p-3 h-100">
+                                <div class="small text-muted text-uppercase fw-semibold mb-1">Date</div>
+                                <div class="fw-semibold text-tabibi-primary">@Model.AppointmentDate.ToString("dddd, dd MMM yyyy")</div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="rounded-4 border bg-light p-3 h-100">
+                                <div class="small text-muted text-uppercase fw-semibold mb-1">Time</div>
+                                <div class="fw-semibold text-tabibi-primary">@Model.StartTime.ToString(@"hh\:mm") – @Model.EndTime.ToString(@"hh\:mm")</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card border-0 shadow-sm rounded-4 mb-4" aria-labelledby="appt-reviews-heading">
+                <div class="card-body p-4">
+                    <h2 id="appt-reviews-heading" class="h5 fw-bold text-tabibi-primary mb-3">
+                        <i class="bi bi-chat-square-heart me-2 text-accent" aria-hidden="true"></i>Reviews
+                    </h2>
+                    <p class="text-muted small mb-0 rounded-3 bg-light p-3 border">
+                        After your visit is marked completed, you can leave a review from your appointments list.
+                    </p>
+                </div>
+            </section>
+
+            <section class="card border-0 shadow-sm rounded-4 mb-4" aria-labelledby="appt-clinic-heading">
+                <div class="card-body p-4">
+                    <h2 id="appt-clinic-heading" class="h5 fw-bold text-tabibi-primary mb-3">
+                        <i class="bi bi-building me-2 text-accent" aria-hidden="true"></i>Clinic information
+                    </h2>
+                    <p class="text-muted small mb-0">
+                        Clinic address and phone are shared by the provider when your appointment is confirmed. For urgent care, contact emergency services or your clinic directly.
+                    </p>
+                </div>
+            </section>
+
+            <section class="card border-0 shadow-sm rounded-4" aria-labelledby="appt-notes-heading">
+                <div class="card-body p-4">
+                    <h2 id="appt-notes-heading" class="h5 fw-bold text-tabibi-primary mb-3">Your notes</h2>
+                    <p class="text-muted mb-0">@(string.IsNullOrWhiteSpace(Model.Notes) ? "No notes were added for this visit." : Model.Notes)</p>
+                </div>
+            </section>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="booking-sticky-wrap">
+                <div class="card border-0 shadow-lg rounded-4 booking-sticky-card">
+                    <div class="card-body p-4">
+                        <h3 class="h6 fw-bold text-tabibi-primary mb-3">
+                            <i class="bi bi-credit-card-2-front me-2 text-accent" aria-hidden="true"></i>Payment
+                        </h3>
+                        @if (Model.Payment != null)
+                        {
+                            <div class="rounded-4 border bg-light p-3 booking-payment-panel mb-3">
+                                <dl class="row small mb-0">
+                                    <dt class="col-6 text-muted">Amount</dt>
+                                    <dd class="col-6 fw-semibold text-end text-tabibi-primary">@Model.Payment.Amount.ToString("N0") EGP</dd>
+                                    <dt class="col-6 text-muted">Method</dt>
+                                    <dd class="col-6 text-end">@Model.Payment.PaymentMethod</dd>
+                                    <dt class="col-6 text-muted">Status</dt>
+                                    <dd class="col-6 text-end">@Model.Payment.PaymentStatus</dd>
+                                    @if (Model.Payment.PaidAt.HasValue)
+                                    {
+                                        <dt class="col-6 text-muted">Paid at</dt>
+                                        <dd class="col-6 text-end">@Model.Payment.PaidAt.Value.ToLocalTime().ToString("g")</dd>
+                                    }
+                                </dl>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="rounded-4 border bg-light p-3 booking-payment-panel mb-3">
+                                <div class="d-flex align-items-start gap-2 mb-2">
+                                    <i class="bi bi-info-circle text-accent fs-5 flex-shrink-0" aria-hidden="true"></i>
+                                    <p class="small text-muted mb-0">
+                                        No online payment is recorded for this visit yet. Pay at the clinic or follow instructions from your provider when available.
+                                    </p>
+                                </div>
+                                <div class="rounded-3 bg-white border p-2 small text-muted mb-0">
+                                    <strong class="text-tabibi-primary">Tip:</strong> bring a valid ID and your insurance card if applicable.
+                                </div>
+                            </div>
+                        }
+
+                        <div class="d-grid gap-2">
+                            <a asp-action="PatientAllAppointments" class="btn btn-outline-primary rounded-3">Back to my appointments</a>
+                            @if (canReschedule)
+                            {
+                                <a class="btn btn-primary rounded-3" asp-action="RescheduleAppointment" asp-route-id="@Model.Id">Reschedule visit</a>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

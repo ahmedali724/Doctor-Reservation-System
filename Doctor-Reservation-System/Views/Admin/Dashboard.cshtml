@@ -1,39 +1,167 @@
-﻿@model Doctor_Reservation_System.ViewModels.Admin.AdminDashboardVM
+@model Doctor_Reservation_System.ViewModels.Admin.AdminDashboardVM
 
 @{
-    ViewData["Title"] = "Admin Dashboard";
+    ViewData["Title"] = "System Administrator Dashboard";
 }
 
-<h2>Admin Dashboard</h2>
+<div class="dashboard-wrapper tabibi-full-bleed">
+    <partial name="_DashboardSidebar" />
 
-<div class="row">
-
-    <div class="col-md-3">
-        <div class="card p-3">
-            <h5>Total Doctors</h5>
-            <h3>@Model.TotalDoctors</h3>
+    <main class="dashboard-content animate-fade-in">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-5">
+            <div>
+                <h1 class="h3 mb-1 fw-bold text-primary">Admin Dashboard</h1>
+                <p class="text-muted small mb-0">Centralized control for system users, providers, and medical specializations</p>
+            </div>
+            <div class="d-flex gap-2">
+                <a asp-action="Reports" class="btn btn-primary rounded-pill px-4 shadow-sm fw-bold">
+                    <i class="bi bi-graph-up-arrow me-2"></i> System Reports
+                </a>
+            </div>
         </div>
-    </div>
 
-    <div class="col-md-3">
-        <div class="card p-3">
-            <h5>Pending Doctors</h5>
-            <h3>@Model.PendingDoctors</h3>
+        <!-- Global Statistics -->
+        <div class="row g-4 mb-5">
+            <div class="col-md-3">
+                <div class="tabibi-card border-0 p-4 h-100 d-flex align-items-center gap-3">
+                    <div class="bg-tabibi-soft text-primary rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 shadow-sm" style="width: 56px; height: 56px;">
+                        <i class="bi bi-person-badge fs-4"></i>
+                    </div>
+                    <div>
+                        <div class="h3 fw-bold text-dark mb-0">@Model.TotalDoctors</div>
+                        <div class="small fw-bold text-muted text-uppercase letter-spacing-1">Verified Doctors</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="tabibi-card border-0 p-4 h-100 d-flex align-items-center gap-3">
+                    <div class="bg-tabibi-soft text-warning rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 shadow-sm" style="width: 56px; height: 56px;">
+                        <i class="bi bi-hourglass-split fs-4"></i>
+                    </div>
+                    <div>
+                        <div class="h3 fw-bold text-dark mb-0">@Model.PendingDoctors</div>
+                        <div class="small fw-bold text-muted text-uppercase letter-spacing-1">Pending Approval</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="tabibi-card border-0 p-4 h-100 d-flex align-items-center gap-3">
+                    <div class="bg-tabibi-soft text-accent rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 shadow-sm" style="width: 56px; height: 56px;">
+                        <i class="bi bi-people fs-4"></i>
+                    </div>
+                    <div>
+                        <div class="h3 fw-bold text-dark mb-0">@Model.TotalUsers</div>
+                        <div class="small fw-bold text-muted text-uppercase letter-spacing-1">Total Patients</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="tabibi-card border-0 p-4 h-100 d-flex align-items-center gap-3">
+                    <div class="bg-tabibi-soft text-success rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 shadow-sm" style="width: 56px; height: 56px;">
+                        <i class="bi bi-chat-heart fs-4"></i>
+                    </div>
+                    <div>
+                        <div class="h3 fw-bold text-dark mb-0">@Model.TotalReviews</div>
+                        <div class="small fw-bold text-muted text-uppercase letter-spacing-1">Care Reviews</div>
+                    </div>
+                </div>
+            </div>
         </div>
-    </div>
 
-    <div class="col-md-3">
-        <div class="card p-3">
-            <h5>Total Users</h5>
-            <h3>@Model.TotalUsers</h3>
+        <div class="row g-5">
+            <!-- Critical Notifications -->
+            <div class="col-lg-8">
+                <h5 class="fw-bold text-primary mb-4 d-flex align-items-center gap-2">
+                    <i class="bi bi-bell-fill text-accent"></i>
+                    System Health & Alerts
+                </h5>
+                <div class="tabibi-card border-0 shadow-sm">
+                    <div class="list-group list-group-flush">
+                        @if (Model.PendingDoctors > 0)
+                        {
+                            <div class="list-group-item p-4 border-0 border-bottom">
+                                <div class="d-flex gap-4">
+                                    <div class="flex-shrink-0">
+                                        <div class="bg-tabibi-soft text-warning p-3 rounded-4">
+                                            <i class="bi bi-person-check-fill fs-4"></i>
+                                        </div>
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <div class="d-flex justify-content-between align-items-center mb-1">
+                                            <h6 class="mb-0 fw-bold text-dark">Pending Doctor Validations</h6>
+                                            <span class="badge badge-soft-warning px-3 rounded-pill fw-bold small">Action Required</span>
+                                        </div>
+                                        <p class="text-muted small mb-3 lh-base">There are currently @Model.PendingDoctors medical practitioners waiting for credential verification to join the Tabibi network.</p>
+                                        <a asp-action="PendingDoctors" class="btn btn-primary rounded-pill px-4 btn-sm fw-bold shadow-sm">
+                                            Review Applications
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                        <div class="list-group-item p-4 border-0">
+                            <div class="d-flex gap-4">
+                                <div class="flex-shrink-0">
+                                    <div class="bg-tabibi-soft text-primary p-3 rounded-4">
+                                        <i class="bi bi-shield-check fs-4"></i>
+                                    </div>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <div class="d-flex justify-content-between align-items-center mb-1">
+                                        <h6 class="mb-0 fw-bold text-dark">Environment Status</h6>
+                                        <span class="badge badge-soft-success px-3 rounded-pill fw-bold small">Optimal</span>
+                                    </div>
+                                    <p class="text-muted small mb-0 lh-base">The Tabibi core engine is performing at 100% availability. All database clusters and authentication services are operational.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Management Shortcuts -->
+            <div class="col-lg-4">
+                <h5 class="fw-bold text-primary mb-4">Quick Management</h5>
+                <div class="row g-3">
+                    <!-- Action Cards -->
+                    <div class="col-6">
+                        <a asp-action="PendingDoctors" class="tabibi-card p-4 text-center text-decoration-none h-100 d-flex flex-column align-items-center justify-content-center">
+                            <div class="bg-tabibi-soft text-warning p-3 rounded-circle mb-3" style="width: 56px; height: 56px; display: flex; align-items: center; justify-content: center;"><i class="bi bi-hourglass-split fs-4"></i></div>
+                            <span class="small fw-bold text-dark">Pending</span>
+                        </a>
+                    </div>
+                    <div class="col-6">
+                        <a asp-action="Users" class="tabibi-card p-4 text-center text-decoration-none h-100 d-flex flex-column align-items-center justify-content-center">
+                            <div class="bg-tabibi-soft text-primary p-3 rounded-circle mb-3" style="width: 56px; height: 56px; display: flex; align-items: center; justify-content: center;"><i class="bi bi-people fs-4"></i></div>
+                            <span class="small fw-bold text-dark">Users</span>
+                        </a>
+                    </div>
+                    <div class="col-6">
+                        <a asp-action="Specializations" class="tabibi-card p-4 text-center text-decoration-none h-100 d-flex flex-column align-items-center justify-content-center">
+                            <div class="bg-tabibi-soft text-accent p-3 rounded-circle mb-3" style="width: 56px; height: 56px; display: flex; align-items: center; justify-content: center;"><i class="bi bi-tags fs-4"></i></div>
+                            <span class="small fw-bold text-dark">Specialties</span>
+                        </a>
+                    </div>
+                    <div class="col-6">
+                        <a asp-action="Reports" class="tabibi-card p-4 text-center text-decoration-none h-100 d-flex flex-column align-items-center justify-content-center">
+                            <div class="bg-tabibi-soft text-success p-3 rounded-circle mb-3" style="width: 56px; height: 56px; display: flex; align-items: center; justify-content: center;"><i class="bi bi-graph-up-arrow fs-4"></i></div>
+                            <span class="small fw-bold text-dark">Reports</span>
+                        </a>
+                    </div>
+                    
+                    <!-- Featured Action -->
+                    <div class="col-12 mt-4">
+                        <div class="tabibi-card bg-primary text-white p-4 border-0 shadow-lg relative overflow-hidden">
+                            <div class="relative" style="z-index: 2;">
+                                <h6 class="fw-bold mb-3">System Insights</h6>
+                                <p class="x-small opacity-75 mb-4 lh-lg">Access detailed analytics about doctor performance and growth metrics.</p>
+                                <a asp-action="Reports" class="btn btn-tabibi-accent w-100 rounded-pill btn-sm fw-bold">Open Analytics</a>
+                            </div>
+                            <i class="bi bi-graph-up-arrow absolute opacity-10" style="font-size: 7rem; right: -1rem; bottom: -1rem; z-index: 1;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
-    </div>
-
-    <div class="col-md-3">
-        <div class="card p-3">
-            <h5>Total Reviews</h5>
-            <h3>@Model.TotalReviews</h3>
-        </div>
-    </div>
-
+    </main>
 </div>

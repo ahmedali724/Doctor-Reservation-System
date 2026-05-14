@@ -1,0 +1,114 @@
+@model Doctor_Reservation_System.Models.Doctor
+
+@{
+    ViewData["Title"] = "Update Professional Profile";
+}
+
+<div class="dashboard-wrapper tabibi-full-bleed">
+    <partial name="_DashboardSidebar" />
+
+    <main class="dashboard-content animate-fade-in">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-5">
+            <div>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb mb-2">
+                        <li class="breadcrumb-item small"><a asp-action="Dashboard" class="text-decoration-none">Admin</a></li>
+                        <li class="breadcrumb-item small"><a asp-action="AllDoctors" class="text-decoration-none">Practitioners</a></li>
+                        <li class="breadcrumb-item small active" aria-current="page">Update</li>
+                    </ol>
+                </nav>
+                <h1 class="h3 mb-1 fw-bold text-primary">Update Doctor Profile</h1>
+                <p class="text-muted small mb-0">Modify professional credentials and system approval status</p>
+            </div>
+            <div class="d-flex gap-2">
+                <a asp-action="AllDoctors" class="btn btn-tabibi-soft text-primary rounded-pill px-4 fw-bold">
+                    <i class="bi bi-arrow-left me-2"></i> All Practitioners
+                </a>
+            </div>
+        </div>
+
+        @if (Model == null)
+        {
+            <div class="empty-state-card">
+                <div class="bg-tabibi-soft text-danger rounded-circle d-flex align-items-center justify-content-center mx-auto mb-4 shadow-sm" style="width: 80px; height: 80px;">
+                    <i class="bi bi-person-x fs-1"></i>
+                </div>
+                <h4 class="fw-bold text-dark">Profile Not Found</h4>
+                <p class="text-muted small mb-5">The medical profile record could not be retrieved from the database.</p>
+                <a asp-action="AllDoctors" class="btn btn-primary rounded-pill px-5 fw-bold shadow-sm">Review Fleet</a>
+            </div>
+        }
+        else
+        {
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="tabibi-card border-0 shadow-sm p-4 p-lg-5">
+                        <div class="text-center mb-5">
+                            <div class="avatar-lg bg-tabibi-soft text-primary rounded-circle d-flex align-items-center justify-content-center mx-auto mb-4 shadow-sm fs-3" style="width: 72px; height: 72px;">
+                                <i class="bi bi-person-gear"></i>
+                            </div>
+                            <h5 class="fw-bold text-dark mb-1">Administrative Update</h5>
+                            <p class="text-muted small">Modifying credentials for <span class="fw-bold text-primary">Dr. @(Model.User?.FullName ?? "Unknown")</span></p>
+                        </div>
+
+                        <form asp-action="EditDoctor" method="post">
+                            <input type="hidden" asp-for="Id" />
+                            <input type="hidden" asp-for="UserId" />
+
+                            <div class="row g-4 mb-5">
+                                <div class="col-md-6">
+                                    <label asp-for="ExperienceYears" class="form-label small fw-bold text-muted text-uppercase letter-spacing-1 mb-2">Practice Experience (Years)</label>
+                                    <div class="input-group border rounded-3 overflow-hidden shadow-none focus-within-accent">
+                                        <span class="input-group-text bg-light border-0"><i class="bi bi-award"></i></span>
+                                        <input asp-for="ExperienceYears" class="form-control border-0 py-3" placeholder="e.g. 10" />
+                                    </div>
+                                    <span asp-validation-for="ExperienceYears" class="text-danger x-small mt-1 fw-bold"></span>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label asp-for="Fees" class="form-label small fw-bold text-muted text-uppercase letter-spacing-1 mb-2">Consultation Fee (EGP)</label>
+                                    <div class="input-group border rounded-3 overflow-hidden shadow-none focus-within-accent">
+                                        <span class="input-group-text bg-light border-0">EGP</span>
+                                        <input asp-for="Fees" class="form-control border-0 py-3" placeholder="e.g. 500" />
+                                    </div>
+                                    <span asp-validation-for="Fees" class="text-danger x-small mt-1 fw-bold"></span>
+                                </div>
+
+                                <div class="col-12">
+                                    <label asp-for="About" class="form-label small fw-bold text-muted text-uppercase letter-spacing-1 mb-2">Professional Summary / Bio</label>
+                                    <textarea asp-for="About" class="form-control border p-4 rounded-4 shadow-none" rows="5" placeholder="Describe the doctor's expertise, education, and clinical focus..."></textarea>
+                                    <span asp-validation-for="About" class="text-danger x-small mt-1 fw-bold"></span>
+                                </div>
+
+                                <div class="col-12">
+                                    <div class="p-4 rounded-4 bg-light border dashed">
+                                        <div class="form-check form-switch d-flex align-items-center gap-3 ps-0">
+                                            <div class="ms-0">
+                                                <input asp-for="IsApproved" class="form-check-input ms-0" type="checkbox" role="switch" style="width: 3rem; height: 1.5rem;">
+                                            </div>
+                                            <div class="ms-2">
+                                                <label asp-for="IsApproved" class="form-check-label fw-bold text-dark mb-0">Identity Verification Status</label>
+                                                <p class="x-small text-muted mb-0">Toggle this to approve or revoke the doctor's ability to list their practice on the platform.</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="d-grid gap-3 pt-2">
+                                <button type="submit" class="btn btn-primary rounded-pill py-3 fw-bold shadow-sm">
+                                    <i class="bi bi-check2-circle me-2"></i> Commit Profile Updates
+                                </button>
+                                <a asp-action="AllDoctors" class="btn btn-tabibi-soft text-primary rounded-pill py-2 fw-bold">Discard and Return</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        }
+    </main>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

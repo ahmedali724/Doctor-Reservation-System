@@ -1,0 +1,72 @@
+@model Doctor_Reservation_System.ViewModels.BookAppointmentViewModel
+@{
+    var slotsJson = System.Text.Json.JsonSerializer.Serialize(
+        Model.AvailableDates.Select(d => new
+        {
+            date = d.Date.ToString("yyyy-MM-dd"),
+            slots = d.TimeSlots.Select(s => new
+            {
+                start = s.StartTime.ToString(@"hh\:mm"),
+                end = s.EndTime.ToString(@"hh\:mm"),
+                isBooked = s.IsBooked,
+                display = s.Display
+            })
+        }));
+}
+<script>
+    const availableData = @Html.Raw(slotsJson);
+
+    function selectDate(el) {
+        document.querySelectorAll('.booking-date-card').forEach(function (c) {
+            c.classList.remove('booking-date-card--selected');
+        });
+        el.classList.add('booking-date-card--selected');
+
+        var date = el.dataset.date;
+        document.getElementById('SelectedDate').value = date;
+        document.getElementById('display-date').value =
+            new Date(date + 'T00:00:00').toDateString();
+
+        document.getElementById('SelectedStartTime').value = '';
+        document.getElementById('display-time').value = '';
+        document.getElementById('btn-confirm').disabled = true;
+
+        renderSlots(date);
+    }
+
+    function renderSlots(date) {
+        var container = document.getElementById('slots-container');
+        var entry = availableData.find(function (d) { return d.date === date; });
+        if (!entry) {
+            container.innerHTML = '<p class="text-danger small mb-0"><i class="bi bi-calendar-x me-1" aria-hidden="true"></i>No slots.</p>';
+            return;
+        }
+
+        container.innerHTML = entry.slots.map(function (s) {
+            if (s.isBooked) {
+                return '<button type="button" class="btn btn-outline-secondary w-100 mb-2 booking-slot-pill" disabled>'
+                    + '<span class="d-flex align-items-center justify-content-between w-100">'
+                    + '<span><i class="bi bi-lock-fill me-2" aria-hidden="true"></i>' + s.display + '</span>'
+                    + '<span class="small text-muted">Booked</span></span></button>';
+            }
+            return '<button type="button" class="btn btn-outline-primary w-100 mb-2 booking-slot-pill slot-btn" data-start="'
+                + s.start + '" data-display="' + s.display + '" onclick="selectSlot(this)">'
+                + '<span class="d-flex align-items-center justify-content-between w-100">'
+                + '<span><i class="bi bi-clock me-2" aria-hidden="true"></i>' + s.display + '</span>'
+                + '<span class="small text-success fw-semibold">Available</span></span></button>';
+        }).join('');
+    }
+
+    function selectSlot(el) {
+        document.querySelectorAll('.slot-btn').forEach(function (b) {
+            b.classList.remove('btn-primary', 'text-white');
+            b.classList.add('btn-outline-primary');
+        });
+        el.classList.remove('btn-outline-primary');
+        el.classList.add('btn-primary', 'text-white');
+
+        document.getElementById('SelectedStartTime').value = el.dataset.start;
+        document.getElementById('display-time').value = el.dataset.display;
+        document.getElementById('btn-confirm').disabled = false;
+    }
+</script>

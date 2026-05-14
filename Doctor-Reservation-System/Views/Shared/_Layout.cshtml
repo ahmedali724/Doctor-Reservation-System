@@ -1,47 +1,166 @@
-﻿<!DOCTYPE html>
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<Doctor_Reservation_System.Models.ApplicationUser> SignInManager
+@inject UserManager<Doctor_Reservation_System.Models.ApplicationUser> UserManager
+@{
+    var routeController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var routeAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    bool IsActive(string controller, string action = null) =>
+        string.Equals(routeController, controller, StringComparison.OrdinalIgnoreCase)
+        && (action == null || string.Equals(routeAction, action, StringComparison.OrdinalIgnoreCase));
+}
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - Doctor_Reservation_System</title>
-    <script type="importmap"></script>
+    <title>@(ViewData["Title"] != null ? $"{ViewData["Title"]} · Tabibi" : "Tabibi — Your Health, Our Priority")</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" crossorigin="anonymous" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/Doctor_Reservation_System.styles.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
 </head>
 <body>
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">Doctor_Reservation_System</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
+        <nav class="navbar navbar-expand-lg navbar-dark navbar-tabibi sticky-top py-2 py-lg-0 tabibi-glass">
+            <div class="container">
+                <a class="navbar-brand d-flex align-items-center" asp-controller="Home" asp-action="Index">
+                    <img src="~/Logo2.png" alt="Tabibi" asp-append-version="true" height="38" />
+                </a>
+                <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#tabibiNav" aria-controls="tabibiNav" aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
+                <div class="collapse navbar-collapse" id="tabibiNav">
+                    <ul class="navbar-nav ms-auto mb-2 mb-lg-0 mt-3 mt-lg-0 align-items-lg-center gap-lg-2">
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                            <a class="nav-link px-3 @(IsActive("Home", "Index") ? "active" : "")" asp-controller="Home" asp-action="Index">
+                                <i class="bi bi-house-door me-2 d-lg-none"></i>Home
+                            </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+                            <a class="nav-link px-3 @(IsActive("Search") ? "active" : "")" asp-controller="Search" asp-action="Index">
+                                <i class="bi bi-search-heart me-2 d-lg-none"></i>Find Doctors
+                            </a>
                         </li>
+                        <li class="nav-item me-lg-2">
+                            <a class="nav-link px-3 @(IsActive("Home", "Privacy") ? "active" : "")" asp-controller="Home" asp-action="Privacy">
+                                <i class="bi bi-shield-check me-2 d-lg-none"></i>Privacy
+                            </a>
+                        </li>
+
+                        @if (SignInManager.IsSignedIn(User))
+                        {
+                            var currentUser = await UserManager.GetUserAsync(User);
+                            var displayGreeting = currentUser?.FullName ?? "User";
+                            
+                            <li class="nav-item dropdown ms-lg-2">
+                                <a class="btn btn-tabibi-accent rounded-pill px-4 py-2 d-inline-flex align-items-center gap-2" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="bi bi-person-circle"></i>
+                                    <span>Hello @displayGreeting!</span>
+                                    <i class="bi bi-chevron-down small opacity-50"></i>
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end border-0 shadow-lg mt-2 animate-fade-in" aria-labelledby="userDropdown">
+                                    <li class="px-3 py-2 small text-muted text-uppercase fw-bold letter-spacing-1" style="font-size: 0.7rem;">Role: @(User.IsInRole("Admin") ? "Administrator" : User.IsInRole("Doctor") ? "Medical Doctor" : "Patient")</li>
+                                    <li><hr class="dropdown-divider opacity-25"></li>
+                                    <li>
+                                        @{
+                                            string dashboardAction = "Dashboard";
+                                            string dashboardController = "Patient";
+                                            if (User.IsInRole("Admin")) { dashboardController = "Admin"; }
+                                            else if (User.IsInRole("Doctor")) { dashboardController = "Doctor"; }
+                                            else if (User.IsInRole("Patient")) { dashboardController = "Patient"; dashboardAction = "Profile"; }
+                                        }
+                                        <a class="dropdown-item py-2 px-3 d-flex align-items-center gap-3" asp-controller="@dashboardController" asp-action="@dashboardAction">
+                                            <div class="bg-tabibi-soft p-1 rounded-2"><i class="bi bi-speedometer2 text-primary"></i></div>
+                                            <span>Main Dashboard</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item py-2 px-3 d-flex align-items-center gap-3" asp-controller="Account" asp-action="Logout">
+                                            <div class="bg-light p-1 rounded-2"><i class="bi bi-box-arrow-right text-danger"></i></div>
+                                            <span class="text-danger">Logout</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item ms-lg-3 mt-3 mt-lg-0 d-flex gap-2">
+                                <a class="btn btn-tabibi-outline-light rounded-pill px-4 btn-sm fw-bold" asp-controller="Account" asp-action="Login">Login</a>
+                                <a class="btn btn-tabibi-accent rounded-pill px-4 btn-sm fw-bold shadow-sm" asp-controller="Account" asp-action="Register">Join Now</a>
+                            </li>
+                        }
                     </ul>
                 </div>
             </div>
         </nav>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - Doctor_Reservation_System - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+    <main role="main" class="tabibi-main @(routeController == "Admin" || routeController == "Doctor" || (routeController == "Patient" && routeAction == "Profile") || routeAction.Contains("Manage") ? "bg-white" : "")">
+        <div class="@(routeController == "Admin" || routeController == "Doctor" || (routeController == "Patient" && routeAction == "Profile") || routeAction.Contains("Manage") ? "container-fluid p-0" : "container py-4 py-lg-5")">
+            @RenderBody()
+        </div>
+    </main>
+
+    <footer class="footer-tabibi mt-auto animate-fade-in">
+        <div class="container py-5">
+            <div class="row g-4 g-lg-5">
+                <div class="col-lg-4">
+                    <a class="footer-brand d-inline-flex align-items-center text-decoration-none mb-4" asp-controller="Home" asp-action="Index">
+                        <img src="~/Logo2.png" alt="Tabibi" asp-append-version="true" height="42" />
+                    </a>
+                    <p class="small mb-0 lh-lg opacity-75" style="max-width: 24rem;">
+                        <strong>Your Health, Our Priority.</strong> Tabibi empowers patients with transparent access to trusted healthcare. Book verified specialists, manage your medical history, and experience premium care coordination — all from one intelligent platform.
+                    </p>
+                </div>
+                <div class="col-6 col-md-4 col-lg-2 ms-lg-auto">
+                    <div class="footer-heading mb-4">Platform</div>
+                    <ul class="list-unstyled small vstack gap-3 mb-0">
+                        <li><a asp-controller="Home" asp-action="Index">Home</a></li>
+                        <li><a asp-controller="Search" asp-action="Index">Find Doctors</a></li>
+                        <li><a asp-controller="Home" asp-action="Privacy">Privacy Policy</a></li>
+                    </ul>
+                </div>
+                <div class="col-6 col-md-4 col-lg-2">
+                    <div class="footer-heading mb-4">Support</div>
+                    <ul class="list-unstyled small vstack gap-3 mb-0">
+                        @if (SignInManager.IsSignedIn(User))
+                        {
+                            <li><a asp-controller="Account" asp-action="Logout">Sign Out</a></li>
+                        }
+                        else
+                        {
+                            <li><a asp-controller="Account" asp-action="Login">Provider Portal</a></li>
+                            <li><a asp-controller="Account" asp-action="Register">Join as Doctor</a></li>
+                        }
+                        <li><a href="mailto:support@tabibi.com">Contact Support</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4 col-lg-3">
+                    <div class="footer-heading mb-4">Direct Contact</div>
+                    <ul class="list-unstyled small vstack gap-3 mb-0">
+                        <li class="d-flex align-items-center gap-3"><div class="bg-white bg-opacity-10 p-2 rounded-circle"><i class="bi bi-envelope text-accent"></i></div><a href="mailto:support@tabibi.com">support@tabibi.com</a></li>
+                        <li class="d-flex align-items-center gap-3"><div class="bg-white bg-opacity-10 p-2 rounded-circle"><i class="bi bi-shield-check text-accent"></i></div><span>24/7 Verified Service</span></li>
+                    </ul>
+                </div>
+            </div>
+            <hr class="my-5 opacity-10" />
+            <div class="row align-items-center g-3">
+                <div class="col-md-6 small text-center text-md-start opacity-75">
+                    &copy; @DateTime.UtcNow.Year Tabibi Platform. Engineered for healthcare excellence.
+                </div>
+                <div class="col-md-6 text-center text-md-end d-flex gap-4 justify-content-center justify-content-md-end">
+                    <a class="small opacity-75" asp-controller="Home" asp-action="Privacy">Terms</a>
+                    <a class="small opacity-75" asp-controller="Home" asp-action="Privacy">Cookies</a>
+                </div>
+            </div>
+            <div class="footer-disclaimer small mt-4 pt-4 border-top border-white border-opacity-10 text-center text-md-start opacity-50">
+                Tabibi is a healthcare management system. We do not provide clinical advice. For emergencies, please contact your local medical emergency services immediately (123 in Egypt).
+            </div>
         </div>
     </footer>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>

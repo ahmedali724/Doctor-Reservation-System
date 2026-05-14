@@ -1,0 +1,120 @@
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<Doctor_Reservation_System.Models.ApplicationUser> SignInManager
+
+@{
+    var routeController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var routeAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    bool IsActive(string controller, string action = null) =>
+        string.Equals(routeController, controller, StringComparison.OrdinalIgnoreCase)
+        && (action == null || string.Equals(routeAction, action, StringComparison.OrdinalIgnoreCase));
+
+    async Task RenderLinks()
+    {
+        @if (User.IsInRole("Admin"))
+        {
+            <div class="sidebar-heading px-3 small text-uppercase fw-bold text-muted mb-2 mt-4 letter-spacing-1">Administration</div>
+            <div class="vstack gap-1 px-2">
+                <a class="sidebar-link d-flex align-items-center gap-3 px-3 py-2 rounded-3 @(IsActive("Admin", "Dashboard") ? "active" : "")" asp-controller="Admin" asp-action="Dashboard">
+                    <i class="bi bi-grid-1x2 fs-5"></i> <span class="small fw-600">Dashboard</span>
+                </a>
+                <a class="sidebar-link d-flex align-items-center gap-3 px-3 py-2 rounded-3 @(IsActive("Admin", "PendingDoctors") ? "active" : "")" asp-controller="Admin" asp-action="PendingDoctors">
+                    <i class="bi bi-hourglass-split fs-5"></i> <span class="small fw-600">Pending Doctors</span>
+                </a>
+                <a class="sidebar-link d-flex align-items-center gap-3 px-3 py-2 rounded-3 @(IsActive("Admin", "AllDoctors") ? "active" : "")" asp-controller="Admin" asp-action="AllDoctors">
+                    <i class="bi bi-people fs-5"></i> <span class="small fw-600">All Doctors</span>
+                </a>
+                <a class="sidebar-link d-flex align-items-center gap-3 px-3 py-2 rounded-3 @(IsActive("Admin", "Users") ? "active" : "")" asp-controller="Admin" asp-action="Users">
+                    <i class="bi bi-person-lines-fill fs-5"></i> <span class="small fw-600">Manage Users</span>
+                </a>
+                <a class="sidebar-link d-flex align-items-center gap-3 px-3 py-2 rounded-3 @(IsActive("Admin", "Specializations") ? "active" : "")" asp-controller="Admin" asp-action="Specializations">
+                    <i class="bi bi-tags fs-5"></i> <span class="small fw-600">Specializations</span>
+                </a>
+                <a class="sidebar-link d-flex align-items-center gap-3 px-3 py-2 rounded-3 @(IsActive("Admin", "Reports") ? "active" : "")" asp-controller="Admin" asp-action="Reports">
+                    <i class="bi bi-graph-up-arrow fs-5"></i> <span class="small fw-600">Reports</span>
+                </a>
+            </div>
+        }
+        else if (User.IsInRole("Doctor"))
+        {
+            <div class="sidebar-heading px-3 small text-uppercase fw-bold text-muted mb-2 mt-4 letter-spacing-1">Medical Portal</div>
+            <div class="vstack gap-1 px-2">
+                <a class="sidebar-link d-flex align-items-center gap-3 px-3 py-2 rounded-3 @(IsActive("Doctor", "Dashboard") ? "active" : "")" asp-controller="Doctor" asp-action="Dashboard">
+                    <i class="bi bi-speedometer2 fs-5"></i> <span class="small fw-600">Overview</span>
+                </a>
+                <a class="sidebar-link d-flex align-items-center gap-3 px-3 py-2 rounded-3 @(IsActive("DoctorAppointments", "DoctorAllAppointments") ? "active" : "")" asp-controller="DoctorAppointments" asp-action="DoctorAllAppointments">
+                    <i class="bi bi-calendar-week fs-5"></i> <span class="small fw-600">Appointments</span>
+                </a>
+                <a class="sidebar-link d-flex align-items-center gap-3 px-3 py-2 rounded-3 @(IsActive("Schedule", "Index") ? "active" : "")" asp-controller="Schedule" asp-action="Index">
+                    <i class="bi bi-clock-history fs-5"></i> <span class="small fw-600">My Schedule</span>
+                </a>
+                <a class="sidebar-link d-flex align-items-center gap-3 px-3 py-2 rounded-3 @(IsActive("Doctor", "Profile") ? "active" : "")" asp-controller="Doctor" asp-action="Profile">
+                    <i class="bi bi-person-badge fs-5"></i> <span class="small fw-600">My Profile</span>
+                </a>
+            </div>
+        }
+        else if (User.IsInRole("Patient"))
+        {
+            <div class="sidebar-heading px-3 small text-uppercase fw-bold text-muted mb-2 mt-4 letter-spacing-1">Personal Care</div>
+            <div class="vstack gap-1 px-2">
+                <a class="sidebar-link d-flex align-items-center gap-3 px-3 py-2 rounded-3 @(IsActive("Patient", "Profile") ? "active" : "")" asp-controller="Patient" asp-action="Profile">
+                    <i class="bi bi-heart-pulse fs-5"></i> <span class="small fw-600">Health Profile</span>
+                </a>
+                <a class="sidebar-link d-flex align-items-center gap-3 px-3 py-2 rounded-3 @(IsActive("PatientAppointments", "PatientAllAppointments") ? "active" : "")" asp-controller="PatientAppointments" asp-action="PatientAllAppointments">
+                    <i class="bi bi-calendar-check fs-5"></i> <span class="small fw-600">Appointments</span>
+                </a>
+                <a class="sidebar-link d-flex align-items-center gap-3 px-3 py-2 rounded-3 @(IsActive("Patient", "ManageFavorites") ? "active" : "")" asp-controller="Patient" asp-action="ManageFavorites">
+                    <i class="bi bi-bookmark-star fs-5"></i> <span class="small fw-600">Favorites</span>
+                </a>
+                <a class="sidebar-link d-flex align-items-center gap-3 px-3 py-2 rounded-3 @(IsActive("Patient", "ManageReviews") ? "active" : "")" asp-controller="Patient" asp-action="ManageReviews">
+                    <i class="bi bi-chat-square-text fs-5"></i> <span class="small fw-600">My Reviews</span>
+                </a>
+            </div>
+        }
+
+        <div class="sidebar-heading px-3 small text-uppercase fw-bold text-muted mb-2 mt-5 letter-spacing-1">System</div>
+        <div class="vstack gap-1 px-2">
+            <a class="sidebar-link d-flex align-items-center gap-3 px-3 py-2 rounded-3" asp-controller="Home" asp-action="Index">
+                <i class="bi bi-house-door fs-5"></i> <span class="small fw-600">Return Home</span>
+            </a>
+            <a class="sidebar-link d-flex align-items-center gap-3 px-3 py-2 rounded-3 text-danger" asp-controller="Account" asp-action="Logout">
+                <i class="bi bi-box-arrow-right fs-5"></i> <span class="small fw-600">Log Out</span>
+            </a>
+        </div>
+    }
+}
+
+<!-- Mobile Sidebar Toggle -->
+<div class="d-lg-none p-3 bg-white border-bottom sticky-top shadow-sm animate-fade-in" style="z-index: 1020; top: 0;">
+    <div class="d-flex justify-content-between align-items-center">
+        <button class="btn btn-tabibi-soft text-primary btn-sm rounded-pill px-3 fw-bold d-flex align-items-center gap-2" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarOffcanvas">
+            <i class="bi bi-grid-fill"></i> Menu
+        </button>
+        <span class="small fw-bold text-tabibi-primary">Dashboard</span>
+    </div>
+</div>
+
+<!-- Offcanvas Sidebar (Mobile) -->
+<div class="offcanvas offcanvas-start border-0 shadow-lg" tabindex="-1" id="sidebarOffcanvas" aria-labelledby="sidebarOffcanvasLabel" style="width: 280px;">
+    <div class="offcanvas-header border-bottom py-4">
+        <div class="d-flex align-items-center gap-3">
+            <div class="bg-tabibi-soft p-2 rounded-3"><i class="bi bi-hospital text-primary fs-4"></i></div>
+            <h5 class="offcanvas-title fw-bold text-primary mb-0" id="sidebarOffcanvasLabel">Tabibi Portal</h5>
+        </div>
+        <button type="button" class="btn-close shadow-none" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body p-0">
+        <div class="sidebar-nav py-4 px-2">
+            @{ await RenderLinks(); }
+        </div>
+    </div>
+</div>
+
+<!-- Desktop Sidebar -->
+<aside class="sidebar d-none d-lg-block border-end bg-white animate-fade-in">
+    <div class="sidebar-nav py-4 px-2">
+        <div class="px-3 mb-5 d-flex align-items-center gap-3">
+            <img src="~/Logo2.png" alt="Tabibi" style="height: 32px; width: auto;" />
+        </div>
+        @{ await RenderLinks(); }
+    </div>
+</aside>

@@ -1,26 +1,36 @@
-﻿using Doctor_Reservation_System.Models;
+using Doctor_Reservation_System.Models;
 using Doctor_Reservation_System.Repositories;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Doctor_Reservation_System.Controllers
 {
-    //[Area("Admin")]
-    //[Authorize(Roles = "Admin")]
+    [Authorize(Roles = "Admin")]
     public class AdminController : Controller
     {
         private readonly IAdminService _adminService;
+        private readonly IUserDeletionService _userDeletionService;
 
-        public AdminController(IAdminService adminService)
+        public AdminController(IAdminService adminService, IUserDeletionService userDeletionService)
         {
             _adminService = adminService;
+            _userDeletionService = userDeletionService;
         }
 
         // ================= DASHBOARD =================
+        public IActionResult Index() => RedirectToAction(nameof(Dashboard));
+
         public async Task<IActionResult> Dashboard()
         {
             var model = await _adminService.GetDashboardData();
             return View(model);
+        }
+
+        // ================= REPORTS =================
+        public async Task<IActionResult> Reports()
+        {
+            var data = await _adminService.GetReportsData();
+            return View(data);
         }
 
         // ================= DOCTORS =================
@@ -42,12 +52,16 @@ namespace Doctor_Reservation_System.Controllers
             return View(doctor);
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> ApproveDoctor(int id)
         {
             await _adminService.ApproveDoctor(id);
             return RedirectToAction("PendingDoctors");
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> RejectDoctor(int id)
         {
             await _adminService.RejectDoctor(id);
@@ -67,16 +81,41 @@ namespace Doctor_Reservation_System.Controllers
             return RedirectToAction("AllDoctors");
         }
 
-        public async Task<IActionResult> DeleteDoctor(int id)
+        [HttpGet]
+        public async Task<IActionResult> DeleteUser(string id)
         {
-            await _adminService.DeleteDoctor(id);
-            return RedirectToAction("AllDoctors");
+            var user = await _adminService.GetUserById(id);
+            if (user == null)
+            {
+                return NotFound();
+            }
+            return View(user);
         }
 
-        public async Task<IActionResult> BlockDoctor(int id)
+        [HttpPost, ActionName("DeleteUser")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteUserConfirmed(string id)
         {
-            await _adminService.BlockDoctor(id);
-            return RedirectToAction("AllDoctors");
+            try
+            {
+                var success = await _userDeletionService.DeleteUserAsync(id);
+                if (success)
+                {
+                    return RedirectToAction("Users");
+                }
+                else
+                {
+                    var user = await _adminService.GetUserById(id);
+                    ModelState.AddModelError(string.Empty, "Failed to delete the user. The user might not exist or an error occurred during deletion.");
+                    return View(user);
+                }
+            }
+            catch (Exception ex)
+            {
+                var user = await _adminService.GetUserById(id);
+                ModelState.AddModelError(string.Empty, $"Cannot delete this user because an unexpected error occurred: {ex.Message}");
+                return View(user);
+            }
         }
 
         // ================= USERS =================
@@ -159,12 +198,6 @@ namespace Doctor_Reservation_System.Controllers
         public async Task<IActionResult> DeleteReview(int id)
         {
             await _adminService.DeleteReview(id);
-            return RedirectToAction("Reviews");
-        }
-
-        public async Task<IActionResult> HideReview(int id)
-        {
-            await _adminService.HideReview(id);
             return RedirectToAction("Reviews");
         }
     }

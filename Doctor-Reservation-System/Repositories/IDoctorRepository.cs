@@ -1,4 +1,4 @@
-﻿using Doctor_Reservation_System.Models;
+using Doctor_Reservation_System.Models;
 
 namespace Doctor_Reservation_System.Repositories
 {
@@ -6,5 +6,9 @@ namespace Doctor_Reservation_System.Repositories
     {
         Task<List<Doctor>> GetPendingDoctorsAsync();
         Task<List<Doctor>> GetApprovedDoctorsAsync();
+        Task<List<Doctor>> SearchDoctorsAsync(int? specializationId, int? cityId, int? areaId, decimal? maxPrice, string? searchTerm);
+        Task<Doctor?> GetDoctorByUserIdAsync(string userId);
+
+        Task<Doctor?> GetDoctorByIdAsync(int id);
     }
 }

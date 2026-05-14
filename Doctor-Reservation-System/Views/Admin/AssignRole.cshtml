@@ -1,0 +1,88 @@
+@model Doctor_Reservation_System.Models.ApplicationUser
+
+@{
+    ViewData["Title"] = "Permissions Management";
+}
+
+<div class="dashboard-wrapper tabibi-full-bleed">
+    <partial name="_DashboardSidebar" />
+
+    <main class="dashboard-content animate-fade-in">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-5">
+            <div>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb mb-2">
+                        <li class="breadcrumb-item small"><a asp-action="Dashboard" class="text-decoration-none">Admin</a></li>
+                        <li class="breadcrumb-item small"><a asp-action="Users" class="text-decoration-none">Users</a></li>
+                        <li class="breadcrumb-item small active" aria-current="page">Roles</li>
+                    </ol>
+                </nav>
+                <h1 class="h3 mb-1 fw-bold text-primary">Assign User Role</h1>
+                <p class="text-muted small mb-0">Modify security access levels and system permissions</p>
+            </div>
+            <div class="d-flex gap-2">
+                <a asp-action="Users" class="btn btn-tabibi-soft text-primary rounded-pill px-4 fw-bold">
+                    <i class="bi bi-arrow-left me-2"></i> Back to Fleet
+                </a>
+            </div>
+        </div>
+
+        @if (Model == null)
+        {
+            <div class="empty-state-card">
+                <div class="bg-tabibi-soft text-danger rounded-circle d-flex align-items-center justify-content-center mx-auto mb-4 shadow-sm" style="width: 80px; height: 80px;">
+                    <i class="bi bi-shield-slash fs-1"></i>
+                </div>
+                <h4 class="fw-bold text-dark">Invalid Operation</h4>
+                <p class="text-muted small mb-5">The identity record you are trying to modify could not be located in the current scope.</p>
+                <a asp-action="Users" class="btn btn-primary rounded-pill px-5 fw-bold shadow-sm">View Directory</a>
+            </div>
+        }
+        else
+        {
+            <div class="row justify-content-center">
+                <div class="col-lg-6">
+                    <div class="tabibi-card border-0 shadow-sm p-4 p-lg-5">
+                        <div class="text-center mb-5">
+                            <div class="avatar-lg bg-tabibi-soft text-primary rounded-circle d-flex align-items-center justify-content-center mx-auto mb-4 shadow-sm fw-bold fs-3" style="width: 72px; height: 72px;">
+                                <i class="bi bi-shield-lock"></i>
+                            </div>
+                            <h5 class="fw-bold text-dark mb-1">Update Role for @Model.FullName</h5>
+                            <p class="text-muted small">Current Identity: <span class="fw-bold text-primary">@Model.Email</span></p>
+                        </div>
+
+                        <form asp-action="AssignRole" method="post">
+                            <input type="hidden" name="id" value="@Model.Id" />
+
+                            <div class="mb-5">
+                                <label class="form-label small fw-bold text-muted text-uppercase letter-spacing-1 mb-2">Access Level Selection</label>
+                                <div class="vstack gap-3">
+                                    <div class="form-check p-0">
+                                        <select name="role" class="form-select form-select-lg border shadow-none fs-6 py-3">
+                                            <option value="Admin">System Administrator</option>
+                                            <option value="Doctor">Medical Doctor</option>
+                                            <option value="Patient" selected>Standard Patient</option>
+                                        </select>
+                                    </div>
+                                    <div class="alert alert-info border-0 rounded-4 p-3 small mb-0 d-flex gap-3">
+                                        <i class="bi bi-exclamation-triangle-fill fs-5 mt-1"></i>
+                                        <div class="lh-base">
+                                            Changing a user's role will immediately update their navigation and access permissions. Ensure they have the necessary credentials for their new role.
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="d-grid gap-3 pt-2">
+                                <button type="submit" class="btn btn-primary rounded-pill py-3 fw-bold shadow-sm">
+                                    <i class="bi bi-check-circle me-2"></i> Update Security Permissions
+                                </button>
+                                <a asp-action="Users" class="btn btn-tabibi-soft text-primary rounded-pill py-2 fw-bold">Cancel Operation</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        }
+    </main>
+</div>
