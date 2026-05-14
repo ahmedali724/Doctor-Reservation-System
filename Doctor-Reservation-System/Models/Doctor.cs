@@ -36,6 +36,8 @@ namespace Doctor_Reservation_System.Models
 
         public DateTime CreatedAt { get; set; } = DateTime.Now;
 
+        public string? ImageUrl { get; set; }
+
         [ForeignKey("UserId")]
         public virtual ApplicationUser User { get; set; }
 
