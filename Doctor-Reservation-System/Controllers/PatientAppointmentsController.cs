@@ -164,6 +164,11 @@ namespace Doctor_Reservation_System.Controllers
 
             await _appointmentRepo.CreateAppointmentAsync(appointment);
 
+            var doctor = await _doctorRepository.GetDoctorByIdAsync(vm.DoctorId);
+            var doctorEmail = doctor.User.Email;
+
+            await BookingEmailService.SendBookingEmail(doctorEmail, user.FullName, appointment.AppointmentDate.ToShortDateString() + " at " + appointment.StartTime.ToString());
+
             TempData["Success"] = "Appointment booked successfully! Awaiting confirmation.";
             return RedirectToAction("PatientAllAppointments",
                 new { Pid = patient.Id });
