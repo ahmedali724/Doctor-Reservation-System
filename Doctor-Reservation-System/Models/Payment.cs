@@ -10,6 +10,9 @@ namespace Doctor_Reservation_System.Models
         [Required(ErrorMessage = "Appointment is required")]
         public int AppointmentId { get; set; }
 
+        [Required(ErrorMessage = "Patient is required")]
+        public int PatientId { get; set; }
+
         [Required(ErrorMessage = "Amount is required")]
         [Range(1, 100000, ErrorMessage = "Amount must be between 1 and 100000")]
         [Column(TypeName = "decimal(10,2)")]
@@ -30,7 +33,14 @@ namespace Doctor_Reservation_System.Models
         [Display(Name = "Paid At")]
         public DateTime? PaidAt { get; set; }
 
+        [DataType(DataType.DateTime)]
+        [Display(Name = "Created At")]
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
         [ForeignKey("AppointmentId")]
         public virtual Appointment Appointment { get; set; }
+
+        [ForeignKey("PatientId")]
+        public virtual Patient Patient { get; set; }
     }
 }

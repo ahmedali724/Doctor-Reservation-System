@@ -20,6 +20,7 @@ namespace Doctor_Reservation_System
             // Application services
             builder.Services.AddScoped<EmailService>();
             builder.Services.AddScoped<AppointmentSlotService>();
+            builder.Services.AddScoped<IStripeService, StripeService>();
 
             // Database
             builder.Services.AddDbContext<AppDbContext>(options =>

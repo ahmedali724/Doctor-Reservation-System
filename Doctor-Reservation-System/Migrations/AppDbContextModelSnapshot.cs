@@ -465,8 +465,14 @@ namespace Doctor_Reservation_System.Migrations
                     b.Property<int>("AppointmentId")
                         .HasColumnType("int");
 
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<DateTime?>("PaidAt")
                         .HasColumnType("datetime2");
+
+                    b.Property<int>("PatientId")
+                        .HasColumnType("int");
 
                     b.Property<string>("PaymentMethod")
                         .IsRequired()
@@ -486,6 +492,8 @@ namespace Doctor_Reservation_System.Migrations
 
                     b.HasIndex("AppointmentId")
                         .IsUnique();
+
+                    b.HasIndex("PatientId");
 
                     b.ToTable("Payments");
                 });
@@ -813,7 +821,15 @@ namespace Doctor_Reservation_System.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("Doctor_Reservation_System.Models.Patient", "Patient")
+                        .WithMany("Payments")
+                        .HasForeignKey("PatientId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.Navigation("Appointment");
+
+                    b.Navigation("Patient");
                 });
 
             modelBuilder.Entity("Doctor_Reservation_System.Models.Review", b =>
@@ -933,6 +949,8 @@ namespace Doctor_Reservation_System.Migrations
                     b.Navigation("Appointments");
 
                     b.Navigation("Favorites");
+
+                    b.Navigation("Payments");
 
                     b.Navigation("Reviews");
                 });
