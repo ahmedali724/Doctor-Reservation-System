@@ -164,9 +164,8 @@ namespace Doctor_Reservation_System.Controllers
 
             await _appointmentRepo.CreateAppointmentAsync(appointment);
 
-            TempData["Success"] = "Appointment booked successfully! Awaiting confirmation.";
-            return RedirectToAction("PatientAllAppointments",
-                new { Pid = patient.Id });
+            TempData["Success"] = "Appointment created! Please proceed to payment to confirm your booking.";
+            return RedirectToAction("Checkout", "Payment", new { appointmentId = appointment.Id });
         }
 
 

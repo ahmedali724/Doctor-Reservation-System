@@ -1,0 +1,270 @@
+@model Doctor_Reservation_System.Models.Clinic
+
+@{
+    ViewData["Title"] = $"{Model.Name} - Location";
+    var hasCoordinates = Model.Latitude.HasValue && Model.Longitude.HasValue;
+    var mapContainerId = "clinicLocationMap";
+}
+
+<div class="container py-5">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+            <li class="breadcrumb-item"><a asp-controller="Search" asp-action="Index">Find Doctors</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Clinic Location</li>
+        </ol>
+    </nav>
+
+    <!-- Page Header -->
+    <div class="row mb-5">
+        <div class="col-lg-8">
+            <h1 class="display-5 fw-bold text-primary mb-3">
+                <i class="bi bi-hospital me-3"></i>@Model.Name
+            </h1>
+            <p class="lead text-muted">
+                Find your way to our clinic with interactive map and directions
+            </p>
+        </div>
+    </div>
+
+    @if (hasCoordinates)
+    {
+        <div class="row g-4">
+            <!-- Map Section -->
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-0">
+                        <div id="@mapContainerId" class="clinic-map-container clinic-map-container-large" style="border-radius: 0.375rem;"></div>
+                    </div>
+                </div>
+
+                <!-- Navigation Options -->
+                <div class="card border-0 shadow-sm mt-4">
+                    <div class="card-body">
+                        <h5 class="card-title fw-bold mb-4">
+                            <i class="bi bi-signpost-2 me-2 text-primary"></i>Get Directions
+                        </h5>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <a href="https://www.google.com/maps/dir/?api=1&destination=@Model.Latitude,@Model.Longitude" 
+                                   target="_blank" 
+                                   class="btn btn-primary w-100 rounded-pill py-3">
+                                    <i class="bi bi-google me-2"></i>Open in Google Maps
+                                </a>
+                            </div>
+                            <div class="col-md-6">
+                                <a href="https://www.openstreetmap.org/?mlat=@Model.Latitude&mlon=@Model.Longitude&zoom=15" 
+                                   target="_blank" 
+                                   class="btn btn-outline-primary w-100 rounded-pill py-3">
+                                    <i class="bi bi-map me-2"></i>Open in OpenStreetMap
+                                </a>
+                            </div>
+                            <div class="col-md-6">
+                                <a href="https://waze.com/ul?ll=@Model.Latitude,@Model.Longitude&navigate=yes" 
+                                   target="_blank" 
+                                   class="btn btn-outline-secondary w-100 rounded-pill py-3">
+                                    <i class="bi bi-compass me-2"></i>Open in Waze
+                                </a>
+                            </div>
+                            <div class="col-md-6">
+                                <button type="button" 
+                                        class="btn btn-outline-secondary w-100 rounded-pill py-3"
+                                        onclick="navigator.clipboard.writeText('@Model.Latitude, @Model.Longitude')">
+                                    <i class="bi bi-clipboard me-2"></i>Copy Coordinates
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Clinic Information Sidebar -->
+            <div class="col-lg-4">
+                <!-- Contact Information -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-body">
+                        <h5 class="card-title fw-bold mb-4">
+                            <i class="bi bi-info-circle me-2 text-primary"></i>Clinic Information
+                        </h5>
+                        
+                        <div class="mb-4">
+                            <div class="d-flex align-items-start gap-3 mb-3">
+                                <div class="bg-primary bg-opacity-10 p-2 rounded-3">
+                                    <i class="bi bi-geo-alt-fill text-primary"></i>
+                                </div>
+                                <div>
+                                    <div class="small text-muted mb-1">Address</div>
+                                    <div class="fw-bold">@Model.Address</div>
+                                    <div class="small text-muted">@Model.Area?.Name, @Model.City?.Name</div>
+                                </div>
+                            </div>
+
+                            @if (!string.IsNullOrEmpty(Model.PhoneNumber))
+                            {
+                                <div class="d-flex align-items-start gap-3 mb-3">
+                                    <div class="bg-success bg-opacity-10 p-2 rounded-3">
+                                        <i class="bi bi-telephone-fill text-success"></i>
+                                    </div>
+                                    <div>
+                                        <div class="small text-muted mb-1">Phone Number</div>
+                                        <div class="fw-bold">
+                                            <a href="tel:@Model.PhoneNumber" class="text-decoration-none">@Model.PhoneNumber</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+
+                            <div class="d-flex align-items-start gap-3">
+                                <div class="bg-info bg-opacity-10 p-2 rounded-3">
+                                    <i class="bi bi-pin-map-fill text-info"></i>
+                                </div>
+                                <div>
+                                    <div class="small text-muted mb-1">Coordinates</div>
+                                    <div class="fw-bold small font-monospace">
+                                        @Model.Latitude?.ToString("F6")<br/>
+                                        @Model.Longitude?.ToString("F6")
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        @if (!string.IsNullOrEmpty(Model.PhoneNumber))
+                        {
+                            <a href="tel:@Model.PhoneNumber" class="btn btn-success w-100 rounded-pill">
+                                <i class="bi bi-telephone-fill me-2"></i>Call Clinic
+                            </a>
+                        }
+                    </div>
+                </div>
+
+                <!-- Doctors at this Clinic -->
+                @if (Model.Doctors != null && Model.Doctors.Any())
+                {
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body">
+                            <h5 class="card-title fw-bold mb-4">
+                                <i class="bi bi-people me-2 text-primary"></i>Doctors at this Clinic
+                            </h5>
+                            <div class="list-group list-group-flush">
+                                @foreach (var doctor in Model.Doctors.Take(5))
+                                {
+                                    <div class="list-group-item px-0 py-3">
+                                        <div class="d-flex align-items-center gap-3">
+                                            <div class="bg-primary bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                                                <i class="bi bi-person-fill text-primary"></i>
+                                            </div>
+                                            <div class="flex-grow-1">
+                                                <div class="fw-bold">Dr. @doctor.User?.FullName</div>
+                                                <div class="small text-muted">@doctor.Specialization?.Name</div>
+                                            </div>
+                                            <a asp-controller="PatientAppointments" 
+                                               asp-action="BookAppointment" 
+                                               asp-route-Did="@doctor.Id"
+                                               class="btn btn-sm btn-outline-primary rounded-pill">
+                                                Book
+                                            </a>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                            @if (Model.Doctors.Count > 5)
+                            {
+                                <div class="text-center mt-3">
+                                    <a asp-controller="Search" asp-action="Index" class="btn btn-sm btn-link">
+                                        View all @Model.Doctors.Count doctors
+                                    </a>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+    else
+    {
+        <!-- No Coordinates Available -->
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body text-center py-5">
+                        <div class="mb-4">
+                            <i class="bi bi-geo-alt text-muted" style="font-size: 5rem;"></i>
+                        </div>
+                        <h3 class="fw-bold mb-3">Location Coordinates Not Available</h3>
+                        <p class="text-muted mb-4">
+                            We don't have the exact geographic coordinates for this clinic yet, but you can still find it using the address below.
+                        </p>
+                        
+                        <div class="card bg-light border-0 mb-4">
+                            <div class="card-body">
+                                <h5 class="fw-bold mb-3">
+                                    <i class="bi bi-geo-alt-fill text-primary me-2"></i>Address
+                                </h5>
+                                <p class="mb-0 fs-5">
+                                    @Model.Address<br/>
+                                    @Model.Area?.Name, @Model.City?.Name
+                                </p>
+                            </div>
+                        </div>
+
+                        @if (!string.IsNullOrEmpty(Model.PhoneNumber))
+                        {
+                            <a href="tel:@Model.PhoneNumber" class="btn btn-primary btn-lg rounded-pill px-5">
+                                <i class="bi bi-telephone-fill me-2"></i>Call Clinic
+                            </a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@section Styles {
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+          integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+          crossorigin="anonymous" />
+    <link rel="stylesheet" href="~/css/clinic-map.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+            integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+            crossorigin="anonymous"></script>
+    <script src="~/js/clinic-map.js" asp-append-version="true"></script>
+    
+    @if (hasCoordinates)
+    {
+        <script>
+            // Initialize inline map
+            document.addEventListener('DOMContentLoaded', function() {
+                const map = initializeInlineClinicMap(
+                    '@mapContainerId',
+                    @Model.Latitude.Value.ToString("F6", System.Globalization.CultureInfo.InvariantCulture),
+                    @Model.Longitude.Value.ToString("F6", System.Globalization.CultureInfo.InvariantCulture),
+                    '@Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Name))',
+                    '@Html.Raw(System.Text.Json.JsonSerializer.Serialize($"{Model.Address}, {Model.Area?.Name}, {Model.City?.Name}"))'
+                );
+
+                // Add copy coordinates notification
+                document.querySelector('[onclick*="clipboard"]')?.addEventListener('click', function() {
+                    const btn = this;
+                    const originalText = btn.innerHTML;
+                    btn.innerHTML = '<i class="bi bi-check2 me-2"></i>Copied!';
+                    btn.classList.add('btn-success');
+                    btn.classList.remove('btn-outline-secondary');
+                    
+                    setTimeout(() => {
+                        btn.innerHTML = originalText;
+                        btn.classList.remove('btn-success');
+                        btn.classList.add('btn-outline-secondary');
+                    }, 2000);
+                });
+            });
+        </script>
+    }
+}

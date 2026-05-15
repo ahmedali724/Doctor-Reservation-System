@@ -96,6 +96,27 @@ namespace Doctor_Reservation_System.Repositories
             await _context.SaveChangesAsync();
         }
 
+        public async Task ConfirmAppointmentAsync(int appointmentId)
+        {
+            var appointment = await _context.Appointments.FindAsync(appointmentId);
+            if (appointment != null)
+            {
+                appointment.Status = AppointmentStatus.Confirmed;
+                _context.Appointments.Update(appointment);
+                await _context.SaveChangesAsync();
+            }
+        }
+
+        public async Task<Appointment?> GetAppointmentWithPaymentAsync(int appointmentId)
+        {
+            return await _context.Appointments
+                .Include(a => a.Doctor)
+                .ThenInclude(d => d.User)
+                .Include(a => a.Patient)
+                .ThenInclude(p => p.User)
+                .Include(a => a.Payment)
+                .FirstOrDefaultAsync(a => a.Id == appointmentId);
+        }
 
         // Updated to support excludeAppointmentId for reschedule
         public async Task<bool> IsSlotAlreadyBookedAsync(

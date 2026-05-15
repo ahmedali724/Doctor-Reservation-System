@@ -1,0 +1,125 @@
+@model Doctor_Reservation_System.Models.Clinic
+
+@{
+    var modalId = $"clinicMapModal_{Model.Id}";
+    var mapContainerId = $"clinicMap_{Model.Id}";
+    var hasCoordinates = Model.Latitude.HasValue && Model.Longitude.HasValue;
+}
+
+<!-- Clinic Location Map Modal -->
+<div class="modal fade" id="@modalId" tabindex="-1" aria-labelledby="@(modalId)Label" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header bg-primary text-white border-0">
+                <h5 class="modal-title d-flex align-items-center gap-2" id="@(modalId)Label">
+                    <i class="bi bi-geo-alt-fill"></i>
+                    <span>Clinic Location</span>
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-0">
+                @if (hasCoordinates)
+                {
+                    <!-- Clinic Information Card -->
+                    <div class="map-info-card m-4 mb-3">
+                        <h6 class="fw-bold text-primary mb-3">
+                            <i class="bi bi-hospital me-2"></i>@Model.Name
+                        </h6>
+                        <div class="info-item">
+                            <div class="info-icon">
+                                <i class="bi bi-geo-alt-fill"></i>
+                            </div>
+                            <div>
+                                <div class="small text-muted">Address</div>
+                                <div class="fw-bold">@Model.Address</div>
+                                <div class="small text-muted">@Model.Area?.Name, @Model.City?.Name</div>
+                            </div>
+                        </div>
+                        @if (!string.IsNullOrEmpty(Model.PhoneNumber))
+                        {
+                            <div class="info-item">
+                                <div class="info-icon">
+                                    <i class="bi bi-telephone-fill"></i>
+                                </div>
+                                <div>
+                                    <div class="small text-muted">Phone Number</div>
+                                    <div class="fw-bold">
+                                        <a href="tel:@Model.PhoneNumber" class="text-decoration-none">@Model.PhoneNumber</a>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                        <div class="info-item">
+                            <div class="info-icon">
+                                <i class="bi bi-pin-map-fill"></i>
+                            </div>
+                            <div>
+                                <div class="small text-muted">Coordinates</div>
+                                <div class="fw-bold small font-monospace">
+                                    @Model.Latitude?.ToString("F6"), @Model.Longitude?.ToString("F6")
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Map Container -->
+                    <div id="@mapContainerId" class="clinic-map-container m-4 mt-0"></div>
+
+                    <!-- Action Buttons -->
+                    <div class="p-4 pt-3 bg-light">
+                        <div class="d-flex flex-wrap gap-2">
+                            <a href="https://www.google.com/maps/dir/?api=1&destination=@Model.Latitude,@Model.Longitude" 
+                               target="_blank" 
+                               class="btn btn-primary rounded-pill flex-grow-1">
+                                <i class="bi bi-signpost-2 me-2"></i>Get Directions (Google Maps)
+                            </a>
+                            <a href="https://www.openstreetmap.org/?mlat=@Model.Latitude&mlon=@Model.Longitude&zoom=15" 
+                               target="_blank" 
+                               class="btn btn-outline-secondary rounded-pill flex-grow-1">
+                                <i class="bi bi-map me-2"></i>Open in OpenStreetMap
+                            </a>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="p-5 text-center">
+                        <div class="mb-4">
+                            <i class="bi bi-geo-alt text-muted" style="font-size: 4rem;"></i>
+                        </div>
+                        <h5 class="text-muted mb-3">Location Not Available</h5>
+                        <p class="text-muted mb-4">
+                            Geographic coordinates are not available for this clinic at the moment.
+                        </p>
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle me-2"></i>
+                            <strong>Address:</strong> @Model.Address, @Model.Area?.Name, @Model.City?.Name
+                        </div>
+                        @if (!string.IsNullOrEmpty(Model.PhoneNumber))
+                        {
+                            <a href="tel:@Model.PhoneNumber" class="btn btn-primary rounded-pill">
+                                <i class="bi bi-telephone me-2"></i>Call Clinic
+                            </a>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (hasCoordinates)
+{
+    @section Scripts {
+        <script>
+            // Initialize map when modal is shown
+            initializeClinicMapModal(
+                '@modalId',
+                @Model.Latitude.Value.ToString("F6", System.Globalization.CultureInfo.InvariantCulture),
+                @Model.Longitude.Value.ToString("F6", System.Globalization.CultureInfo.InvariantCulture),
+                '@Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Name))',
+                '@Html.Raw(System.Text.Json.JsonSerializer.Serialize($"{Model.Address}, {Model.Area?.Name}, {Model.City?.Name}"))'
+            );
+        </script>
+    }
+}

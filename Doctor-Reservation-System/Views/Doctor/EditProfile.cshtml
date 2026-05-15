@@ -18,12 +18,49 @@
                     @Html.AntiForgeryToken()
                     <input type="hidden" asp-for="Id" />
                     <input type="hidden" asp-for="ExistingLicenseFile" />
+                    <input type="hidden" asp-for="ExistingImageUrl" />
 
                     <div asp-validation-summary="ModelOnly" class="alert alert-danger border-0 shadow-sm mb-4"></div>
 
                     <div class="row g-4">
-                        <!-- Section: Clinical -->
+                        <!-- Section: Profile Picture -->
                         <div class="col-12 mb-2">
+                            <h5 class="fw-bold text-dark border-bottom pb-2">
+                                <i class="bi bi-person-circle me-2 text-primary"></i> Profile Picture
+                            </h5>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="p-4 bg-light rounded-4">
+                                <div class="row align-items-center">
+                                    <div class="col-md-3 text-center mb-3 mb-md-0">
+                                        @if (!string.IsNullOrEmpty(Model.ExistingImageUrl))
+                                        {
+                                            <img src="@Model.ExistingImageUrl" alt="Current Profile Picture" class="rounded-circle shadow-sm mb-2" style="width: 120px; height: 120px; object-fit: cover;" id="imagePreview" />
+                                        }
+                                        else
+                                        {
+                                            <div class="bg-tabibi-soft text-primary rounded-circle d-inline-flex align-items-center justify-content-center fw-bold display-4 mb-2" style="width: 120px; height: 120px;" id="imagePreview">
+                                                <i class="bi bi-person-fill"></i>
+                                            </div>
+                                        }
+                                        <div class="small text-muted">Current Photo</div>
+                                    </div>
+                                    <div class="col-md-9">
+                                        <label asp-for="ImageUpload" class="form-label fw-bold">Upload New Profile Picture</label>
+                                        <p class="text-muted small mb-3">
+                                            <i class="bi bi-info-circle me-1"></i>
+                                            Recommended: Square image, at least 400x400px. Max size: 5MB. Formats: JPG, PNG, GIF
+                                        </p>
+                                        <input asp-for="ImageUpload" class="form-control" type="file" accept="image/*" id="imageInput" onchange="previewImage(this)" />
+                                        <span asp-validation-for="ImageUpload" class="text-danger x-small"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Section: Clinical -->
+                        <div class="col-12 mt-4 mb-2">
                             <h5 class="fw-bold text-dark border-bottom pb-2">
                                 <i class="bi bi-hospital me-2 text-primary"></i> Clinical Information
                             </h5>
@@ -130,4 +167,36 @@
 
 @section Scripts {
     @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+    
+    <script>
+        // Image preview functionality
+        function previewImage(input) {
+            const preview = document.getElementById('imagePreview');
+            const file = input.files[0];
+            
+            if (file) {
+                // Validate file size (5MB)
+                if (file.size > 5 * 1024 * 1024) {
+                    alert('Image file size cannot exceed 5MB.');
+                    input.value = '';
+                    return;
+                }
+                
+                // Validate file type
+                const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'];
+                if (!allowedTypes.includes(file.type)) {
+                    alert('Only image files (JPG, PNG, GIF) are allowed.');
+                    input.value = '';
+                    return;
+                }
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    // Replace preview with new image
+                    preview.outerHTML = '<img src="' + e.target.result + '" alt="Preview" class="rounded-circle shadow-sm mb-2" style="width: 120px; height: 120px; object-fit: cover;" id="imagePreview" />';
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+    </script>
 }

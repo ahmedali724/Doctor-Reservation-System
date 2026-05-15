@@ -24,5 +24,8 @@ namespace Doctor_Reservation_System.Models
 
         public virtual ICollection<Favorite> Favorites { get; set; }
             = new HashSet<Favorite>();
+
+        public virtual ICollection<Payment> Payments { get; set; }
+            = new HashSet<Payment>();
     }
 }

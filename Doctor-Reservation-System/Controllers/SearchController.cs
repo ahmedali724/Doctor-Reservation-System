@@ -137,5 +137,23 @@ namespace Doctor_Reservation_System.Controllers
                 _ => doctors.OrderByDescending(d => d.Rating).ThenByDescending(d => d.CreatedAt)
             };
         }
+
+        [HttpGet]
+        public async Task<IActionResult> ClinicLocation(int id)
+        {
+            var clinic = await _db.Clinics
+                .Include(c => c.City)
+                .Include(c => c.Area)
+                .Include(c => c.Doctors)
+                    .ThenInclude(d => d.User)
+                .Include(c => c.Doctors)
+                    .ThenInclude(d => d.Specialization)
+                .FirstOrDefaultAsync(c => c.Id == id);
+
+            if (clinic == null)
+                return NotFound();
+
+            return View("~/Views/Shared/ClinicLocation.cshtml", clinic);
+        }
     }
 }
