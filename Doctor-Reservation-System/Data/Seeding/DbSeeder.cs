@@ -18,7 +18,6 @@ namespace Doctor_Reservation_System.Data.Seeding
             await SeedDoctorSchedulesAsync(context);
             await SeedAppointmentsAsync(context);
             await SeedReviewsAsync(context);
-            await SeedPaymentsAsync(context);
             await SeedAdminAsync(userManager, roleManager);
 
             Console.WriteLine("--- Database Seeding Completed ---");
@@ -316,69 +315,6 @@ namespace Doctor_Reservation_System.Data.Seeding
             catch (Exception ex)
             {
                 Console.WriteLine($"Error seeding reviews: {ex.Message}");
-            }
-        }
-
-        private static async Task SeedPaymentsAsync(AppDbContext context)
-        {
-            Console.WriteLine("Checking for payments to seed...");
-
-            var completedAppointments = await context.Appointments
-                .Include(a => a.Doctor)
-                .Where(a => a.Status == AppointmentStatus.Completed)
-                .ToListAsync();
-
-            if (!completedAppointments.Any())
-            {
-                Console.WriteLine("No completed appointments found to pay for.");
-                return;
-            }
-
-            Console.WriteLine($"Found {completedAppointments.Count} completed appointments. Processing payments...");
-            try
-            {
-                int count = 0;
-                foreach (var app in completedAppointments)
-                {
-                    if (app.Doctor == null) continue;
-
-                    // The Payment model requires Amount > 0. If doctor fees are 0, we skip to avoid validation error.
-                    if (app.Doctor.Fees <= 0)
-                    {
-                        Console.WriteLine($"Skipping payment for Appointment {app.Id} because Doctor {app.DoctorId} has 0 fees.");
-                        continue;
-                    }
-
-                    if (!await context.Payments.AnyAsync(p => p.AppointmentId == app.Id))
-                    {
-                        context.Payments.Add(new Payment
-                        {
-                            AppointmentId = app.Id,
-                            Amount = app.Doctor.Fees,
-                            PaymentMethod = "Credit Card",
-                            PaymentStatus = "Completed",
-                            TransactionId = "TXN-" + Guid.NewGuid().ToString().Substring(0, 8).ToUpper(),
-                            PaidAt = app.AppointmentDate.AddHours(12)
-                        });
-                        count++;
-                    }
-                }
-                
-                if (count > 0)
-                {
-                    await context.SaveChangesAsync();
-                    Console.WriteLine($"Successfully seeded {count} new payments.");
-                }
-                else
-                {
-                    Console.WriteLine("No new payments needed to be added.");
-                }
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Error seeding payments: {ex.Message}");
-                if (ex.InnerException != null)
-                    Console.WriteLine($"Inner Exception: {ex.InnerException.Message}");
             }
         }
     }
