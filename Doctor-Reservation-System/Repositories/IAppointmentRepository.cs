@@ -13,6 +13,8 @@ namespace Doctor_Reservation_System.Repositories
         Task CreateAppointmentAsync(Appointment appointment);
         Task UpdateAppointmentStatusAsync(int appointmentId, AppointmentStatus status);
         Task UpdateAppointmentAsync(Appointment appointment);
+        Task ConfirmAppointmentAsync(int appointmentId);
+        Task<Appointment?> GetAppointmentWithPaymentAsync(int appointmentId);
         Task<bool> IsSlotAlreadyBookedAsync(int doctorId, DateTime date, TimeSpan startTime, int? excludeAppointmentId = null);
     }
 }

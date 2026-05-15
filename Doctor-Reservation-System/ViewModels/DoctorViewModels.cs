@@ -20,6 +20,7 @@ namespace Doctor_Reservation_System.ViewModels
         public decimal Rating { get; set; }
         public bool IsApproved { get; set; }
         public string? LicenseFile { get; set; }
+        public string? ImageUrl { get; set; }
     }
 
     public class DoctorEditProfileViewModel
@@ -50,6 +51,10 @@ namespace Doctor_Reservation_System.ViewModels
         [Display(Name = "Update License Document")]
         public IFormFile? LicenseUpload { get; set; }
         public string? ExistingLicenseFile { get; set; }
+
+        [Display(Name = "Profile Picture")]
+        public IFormFile? ImageUpload { get; set; }
+        public string? ExistingImageUrl { get; set; }
 
         public IEnumerable<SelectListItem>? Specializations { get; set; }
         public IEnumerable<SelectListItem>? Clinics { get; set; }

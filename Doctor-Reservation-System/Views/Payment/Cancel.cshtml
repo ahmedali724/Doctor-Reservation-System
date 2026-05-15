@@ -1,0 +1,98 @@
+@{
+    ViewData["Title"] = "Payment Cancelled";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card border-warning">
+                <div class="card-body text-center">
+                    <div class="mb-4">
+                        <i class="fas fa-times-circle text-warning" style="font-size: 3rem;"></i>
+                    </div>
+                    <h1 class="card-title mb-3">Payment Cancelled</h1>
+                    <p class="card-text fs-5 mb-4">
+                        Your payment has been cancelled. Your appointment is still pending and requires payment to be confirmed.
+                    </p>
+                    
+                    <div class="alert alert-warning mb-4">
+                        <p class="mb-0">
+                            You can retry the payment or continue browsing available doctors.
+                        </p>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4">
+                            <a href="@Url.Action("PatientAllAppointments", "PatientAppointments")" class="btn btn-primary w-100">
+                                <i class="fas fa-calendar-alt"></i> My Appointments
+                            </a>
+                        </div>
+                        <div class="col-md-4">
+                            <a href="@Url.Action("SearchDoctors", "Search")" class="btn btn-outline-primary w-100">
+                                <i class="fas fa-search"></i> Find Doctors
+                            </a>
+                        </div>
+                        <div class="col-md-4">
+                            <a href="@Url.Action("Index", "Home")" class="btn btn-outline-secondary w-100">
+                                <i class="fas fa-home"></i> Home
+                            </a>
+                        </div>
+                    </div>
+
+                    <p class="text-muted mt-4">
+                        Your appointment will remain in your pending list until payment is completed.
+                    </p>
+                </div>
+            </div>
+
+            <div class="card mt-4">
+                <div class="card-header bg-warning">
+                    <h5 class="mb-0">What Happens Next?</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item">
+                            <strong>Pending Appointment:</strong> Your appointment remains in pending status.
+                        </li>
+                        <li class="list-group-item">
+                            <strong>Complete Payment:</strong> Click "Retry Payment" to complete the payment process.
+                        </li>
+                        <li class="list-group-item">
+                            <strong>Cancel Appointment:</strong> You can cancel the appointment from your appointments list.
+                        </li>
+                        <li class="list-group-item">
+                            <strong>Support:</strong> Contact support if you need assistance.
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card mt-4 bg-light">
+                <div class="card-body">
+                    <h5 class="card-title">Payment Troubleshooting</h5>
+                    <p class="card-text">
+                        If you're experiencing issues with payment, please:
+                    </p>
+                    <ul>
+                        <li>Verify your card details are correct</li>
+                        <li>Ensure you have sufficient funds</li>
+                        <li>Check your internet connection</li>
+                        <li>Try a different payment method</li>
+                        <li>Contact your bank if problems persist</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .card {
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    
+    .btn {
+        padding: 0.75rem 1.5rem;
+        font-weight: 500;
+    }
+</style>

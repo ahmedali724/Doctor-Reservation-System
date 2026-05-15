@@ -19,10 +19,63 @@ namespace Doctor_Reservation_System.Data.Seeding
             await SeedAppointmentsAsync(context);
             await SeedReviewsAsync(context);
             await SeedPaymentsAsync(context);
-            
+            await SeedAdminAsync(userManager, roleManager);
+
             Console.WriteLine("--- Database Seeding Completed ---");
         }
+        private static async Task SeedAdminAsync(
+    UserManager<ApplicationUser> userManager,
+    RoleManager<IdentityRole> roleManager)
+        {
+            const string adminEmail = "admin@tabibi.com";
+            const string adminPassword = "Admin@123";
 
+            // Create Admin Role if not exists
+            if (!await roleManager.RoleExistsAsync("Admin"))
+            {
+                await roleManager.CreateAsync(new IdentityRole("Admin"));
+            }
+
+            // Check if admin already exists
+            var existingAdmin = await userManager.FindByEmailAsync(adminEmail);
+
+            if (existingAdmin == null)
+            {
+                Console.WriteLine("Seeding Admin User...");
+
+                var adminUser = new ApplicationUser
+                {
+                    UserName = adminEmail,
+                    Email = adminEmail,
+                    FullName = "System Admin",
+                    Gender = Gender.Male,
+                    Address = "Tabibi Headquarters",
+                    EmailConfirmed = true
+                };
+
+                var result = await userManager.CreateAsync(adminUser, adminPassword);
+
+                if (result.Succeeded)
+                {
+                    await userManager.AddToRoleAsync(adminUser, "Admin");
+
+                    Console.WriteLine("Admin user created successfully.");
+                }
+                else
+                {
+                    Console.WriteLine("Failed to create admin user.");
+
+                    foreach (var error in result.Errors)
+                    {
+                        Console.WriteLine(error.Description);
+                    }
+                }
+            }
+            else
+            {
+                Console.WriteLine("Admin user already exists.");
+            }
+        }
         private static async Task SeedPatientsAsync(UserManager<ApplicationUser> userManager, AppDbContext context)
         {
             var patientsData = new List<(string Email, string Name, BloodType Blood)>
