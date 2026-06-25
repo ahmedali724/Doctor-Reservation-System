@@ -14,7 +14,3 @@ obj/
 *.log
 
 *.bkp
-
-# Secrets
-.env
-appsettings.json
