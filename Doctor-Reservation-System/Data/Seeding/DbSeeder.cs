@@ -13,6 +13,10 @@ namespace Doctor_Reservation_System.Data.Seeding
         {
             Console.WriteLine("--- Starting Database Seeding ---");
             
+            await SeedSpecializationsAsync(context);
+            await SeedCitiesAndAreasAsync(context);
+            await SeedClinicsAsync(context);
+            
             await SeedPatientsAsync(userManager, context);
             await SeedDoctorsAsync(userManager, context);
             await SeedDoctorSchedulesAsync(context);
@@ -73,6 +77,72 @@ namespace Doctor_Reservation_System.Data.Seeding
             else
             {
                 Console.WriteLine("Admin user already exists.");
+            }
+        }
+
+        private static async Task SeedSpecializationsAsync(AppDbContext context)
+        {
+            if (!await context.Specializations.AnyAsync())
+            {
+                Console.WriteLine("Seeding Specializations...");
+                var specializations = new List<Specialization>
+                {
+                    new Specialization { Name = "Cardiology" },
+                    new Specialization { Name = "Dentistry" },
+                    new Specialization { Name = "Dermatology" },
+                    new Specialization { Name = "Neurology" },
+                    new Specialization { Name = "Pediatrics" },
+                    new Specialization { Name = "Orthopedics" },
+                    new Specialization { Name = "Ophthalmology" },
+                    new Specialization { Name = "Psychiatry" }
+                };
+                context.Specializations.AddRange(specializations);
+                await context.SaveChangesAsync();
+            }
+        }
+
+        private static async Task SeedCitiesAndAreasAsync(AppDbContext context)
+        {
+            if (!await context.Cities.AnyAsync())
+            {
+                Console.WriteLine("Seeding Cities and Areas...");
+                var cairo = new City { Name = "Cairo" };
+                var alex = new City { Name = "Alexandria" };
+                context.Cities.AddRange(cairo, alex);
+                await context.SaveChangesAsync();
+
+                var areas = new List<Area>
+                {
+                    new Area { Name = "Nasr City", CityId = cairo.Id },
+                    new Area { Name = "Maadi", CityId = cairo.Id },
+                    new Area { Name = "Heliopolis", CityId = cairo.Id },
+                    new Area { Name = "Downtown", CityId = cairo.Id },
+                    new Area { Name = "Zamalek", CityId = cairo.Id },
+                    new Area { Name = "Dokki", CityId = cairo.Id },
+                    new Area { Name = "Sidi Gaber", CityId = alex.Id }
+                };
+                context.Areas.AddRange(areas);
+                await context.SaveChangesAsync();
+            }
+        }
+
+        private static async Task SeedClinicsAsync(AppDbContext context)
+        {
+            if (!await context.Clinics.AnyAsync())
+            {
+                Console.WriteLine("Seeding Clinics...");
+                var clinics = new List<Clinic>
+                {
+                    new Clinic { Name = "Heart Care Center", Address = "123 Nasr City St", CityId = 1, AreaId = 1 },
+                    new Clinic { Name = "Smile Dental Clinic", Address = "45 Maadi Rd", CityId = 1, AreaId = 2 },
+                    new Clinic { Name = "Skin & Laser Center", Address = "78 Heliopolis Ave", CityId = 1, AreaId = 3 },
+                    new Clinic { Name = "Brain & Nerve Clinic", Address = "90 Downtown Blvd", CityId = 1, AreaId = 4 },
+                    new Clinic { Name = "Kids Health Center", Address = "11 Zamalek St", CityId = 1, AreaId = 5 },
+                    new Clinic { Name = "Bone & Joint Clinic", Address = "22 Dokki Rd", CityId = 1, AreaId = 6 },
+                    new Clinic { Name = "Mind Wellness Clinic", Address = "33 Sidi Gaber St", CityId = 2, AreaId = 7 }
+                };
+                context.Clinics.AddRange(clinics);
+                await context.SaveChangesAsync();
             }
         }
         private static async Task SeedPatientsAsync(UserManager<ApplicationUser> userManager, AppDbContext context)

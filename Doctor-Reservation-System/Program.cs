@@ -63,6 +63,12 @@ namespace Doctor_Reservation_System
 
             var app = builder.Build();
 
+            using (var scope = app.Services.CreateScope())
+            {
+                var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+                db.Database.Migrate(); // This runs all pending migrations automatically
+            }
+
             // HTTP pipeline
             if (!app.Environment.IsDevelopment())
             {
